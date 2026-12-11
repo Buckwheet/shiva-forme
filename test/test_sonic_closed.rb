@@ -64,12 +64,14 @@ class TestSonicClosed < Minitest::Test
   def test_single_foe_casts_closed_form
     calls = []
     action = Shiva::SonicDisruption.new(env(foes: [foe(id: 7)]))
+    seen_target = nil
     action.define_singleton_method(:dothistimeout) do |*args|
+      seen_target = $fput_calls.flatten.include?("target #7")
       calls << args
       "You weave another verse into your harmony"
     end
     action.apply(foe(id: 7))
-    assert(calls.any? { |c| c.first.to_s.include?("incant 1030 closed #7") })
+    assert seen_target && $fput_calls.flatten.first == "target #7" && calls.first[0] == "incant 1030 closed"
   end
 
   def test_two_foes_cast_open_in_normal_mode

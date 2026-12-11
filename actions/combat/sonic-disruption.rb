@@ -63,7 +63,8 @@ module Shiva
     end
 
     def focus(foe)
-      return unless dothistimeout("incant 1030 closed #%s" % foe.id, 2, %r{You weave another verse into your harmony})
+      fput "target #%s" % foe.id
+      return unless dothistimeout("incant 1030 closed", 2, %r{You weave another verse into your harmony})
 
       @last_cast_type = foe.id
       @renew_room = XMLData.room_id
