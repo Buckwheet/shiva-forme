@@ -235,7 +235,8 @@ module Shiva
       pattern = reaction_pattern
       return line unless enabled? && pattern
 
-      if line =~ pattern
+      cleaned = line.gsub(/<[^>]*>/, '').strip
+      if cleaned =~ pattern
         mark_reaction_ready!
         @offered_reaction = Regexp.last_match(1).to_s.downcase.gsub(/\s+/, '')
       end

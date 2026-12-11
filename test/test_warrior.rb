@@ -148,6 +148,21 @@ class TestWarrior < Minitest::Test
     assert_equal "riposte", Shiva::Warrior.offered_reaction
   end
 
+  def test_handle_line_matches_tagged_line_with_crlf
+    enable_pack
+    line = "<pushBold/>You could use this opportunity to Riposte!<popBold/>\r\n"
+    assert_equal line, Shiva::Warrior.handle_line(line)
+    assert Shiva::Warrior.reaction_ready?
+    assert_equal 'riposte', Shiva::Warrior.offered_reaction
+  end
+
+  def test_handle_line_ignores_other_tagged_text
+    enable_pack
+    line = "<pushBold/>Ebidi could use this opportunity to Riposte!<popBold/>\r\n"
+    assert_equal line, Shiva::Warrior.handle_line(line)
+    refute Shiva::Warrior.reaction_ready?
+  end
+
   def test_handle_line_ignores_non_matching_lines
     enable_pack
     Shiva::Warrior.handle_line("Amazingly, you manage to parry the attack with your handaxe!")
