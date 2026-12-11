@@ -1,0 +1,4 @@
+# Elanthia Online's shared RuboCop rules (.rubocop/base.yml + cops/, copied verbatim from
+# elanthia-online/scripts). CI reports offenses only on lines a PR adds: the inherited
+# bigshot/shiva code has thousands of legacy offenses that are not ours to churn.
+inherit_from: .rubocop/base.yml
