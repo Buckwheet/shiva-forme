@@ -118,12 +118,12 @@ class TestPaladin < Minitest::Test
     env = FakeEnv.new(name: :main, foes: [foe, other])
     state[:overexerted_until] = Time.now + 600
 
-    assert refute Shiva::PaladinShieldTrample.new(env).available?(foe)
-    assert refute Shiva::PaladinShieldThrow.new(env).available?(foe)
-    assert refute Shiva::PaladinPulverize.new(env).available?(foe)
-    assert refute Shiva::PaladinChastise.new(env).available?(foe)
-    assert refute Shiva::PaladinPummel.new(env).available?(foe)
-    assert refute Shiva::PaladinExcoriate.new(env).available?(foe)
+    refute Shiva::PaladinShieldTrample.new(env).available?(foe)
+    refute Shiva::PaladinShieldThrow.new(env).available?(foe)
+    refute Shiva::PaladinPulverize.new(env).available?(foe)
+    refute Shiva::PaladinChastise.new(env).available?(foe)
+    refute Shiva::PaladinPummel.new(env).available?(foe)
+    refute Shiva::PaladinExcoriate.new(env).available?(foe)
     assert Shiva::PaladinHurl.new(env).available?(foe)
   end
 
