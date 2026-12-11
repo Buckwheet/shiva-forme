@@ -117,10 +117,11 @@ Group = GroupStub.new
 
 module Char
   class << self
-    attr_accessor :stamina, :prof
+    attr_accessor :stamina, :prof, :mana
     def reset!
       @stamina = 100
       @prof = "Warrior"
+      @mana = 100
     end
   end
 end

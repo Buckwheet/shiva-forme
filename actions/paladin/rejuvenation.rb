@@ -1,0 +1,23 @@
+module Shiva
+  class PaladinRejuvenation < Action
+    def priority
+      10
+    end
+
+    def available?(foe)
+      return false unless Shiva::Paladin.enabled?
+      cfg = Shiva::Paladin.config
+      return false unless Char.stamina <= cfg[:rejuv_stam]
+      spell = Spell[1607]
+      return false unless spell.known?
+      return false if spell.respond_to?(:affordable?) && !spell.affordable?
+      Shiva::Paladin.ready?("Rejuvenation", :last_rejuv, Shiva::Paladin::REJUV_CD)
+    end
+
+    def apply(foe)
+      waitrt?
+      Spell[1607].cast
+      Shiva::Paladin.state[:last_rejuv] = Time.now
+    end
+  end
+end
