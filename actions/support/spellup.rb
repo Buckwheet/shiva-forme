@@ -1,5 +1,9 @@
 module Shiva
   class Spellup < Action
+    def self.step_unsafe?
+      true
+    end
+
     @tags = %i(setup)
 
     # Comprehensive list from ewaggle defaults

@@ -1,5 +1,9 @@
 module Shiva
   class Wander < Action
+    def self.step_unsafe?
+      true
+    end
+
     def initialize(*args)
       super(*args)
       @visited = []  # track recently visited room IDs

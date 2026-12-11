@@ -21,9 +21,9 @@ module Shiva
       Log.out("DEBUG: best_action returned: #{proposed_action}", label: :debug)
       
       # prevent followers from drive-by poaching
-      if !Lich::Claim.mine? && !(Group.empty? || Group.leader?)
+      if !@env.step_mode && !Lich::Claim.mine? && !(Group.empty? || Group.leader?)
          Log.out("DEBUG: Claim check failed, returning :noop", label: :debug)
-         return :noop 
+         return :noop
       end
 
       Log.out("DEBUG: Calling Action.call(#{proposed_action})", label: :debug)

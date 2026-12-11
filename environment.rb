@@ -19,7 +19,7 @@ module Shiva
                 :scripts, :boundaries,
                 :seen, :foes,
                 :controller, :actions, :action_history
-    attr_accessor :state
+    attr_accessor :state, :step_mode
 
     def initialize(name)
       @name = name
@@ -130,7 +130,7 @@ module Shiva
     end
 
     def foes
-      return [] unless Lich::Claim.mine?
+      return [] unless self.step_mode || Lich::Claim.mine?
       return GameObj.targets.map {|f| Creature.new(f)} if self.foe_nouns.empty?
       Foes.select {|foe| self.foe_nouns.include?(foe.noun) }.sort_by do |foe|
         if foe.name =~ /grizzled|ancient/
@@ -160,8 +160,12 @@ module Shiva
     end
 
     def best_action
+      actions = @actions
+      if self.step_mode
+        actions = actions.reject {|a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
+      end
       current_foe = self.foe
-      proposed_action = Shiva::Actions.best_action(@actions, current_foe)
+      proposed_action = Shiva::Actions.best_action(actions, current_foe)
       Log.out(proposed_action.is_a?(Symbol) ? proposed_action : proposed_action.to_sym,
         label: %i(proposed action)) unless proposed_action == @action_history.last
       @action_history << proposed_action
