@@ -55,19 +55,20 @@ module Shiva
     return if $bigshot_should_rest
     env = Shiva::Environment.find(:buckhunter)
     return if env.nil?
-    foes = GameObj.targets.select {|f|
+    foes = GameObj.targets.select { |f|
       !(f.respond_to?(:dead?) && f.dead?) && !(f.respond_to?(:gone?) && f.gone?)
     }
     return if foes.empty?
+    env.reset! if env.actions.nil? || env.actions.empty?
     env.step_mode = true
     decision = Main.new(env).make_decision
     begin
-      available = env.available_actions.reject {|a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
+      available = env.available_actions.reject { |a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
       chosen = decision.to_sym rescue nil
       foe = env.foe rescue nil
-      chosen_action = available.find {|a| a.to_sym == chosen } rescue nil
-      priority_of = -> (a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
-      skipped = available.reject {|a| a.to_sym == chosen }.first(3).map {|a|
+      chosen_action = available.find { |a| a.to_sym == chosen } rescue nil
+      priority_of = ->(a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
+      skipped = available.reject { |a| a.to_sym == chosen }.first(3).map { |a|
         { action: a.to_sym, priority: priority_of.(a) }
       }
       Shiva::StepLog.write({
@@ -80,7 +81,8 @@ module Shiva
         priority: (chosen_action ? priority_of.(chosen_action) : nil),
         skipped: skipped
       })
-    rescue nil
+    rescue StandardError
+      nil
     end
   end
 

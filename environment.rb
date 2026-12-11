@@ -163,7 +163,7 @@ module Shiva
 
     def intent_foe(action)
       return nil unless self.step_mode && Shiva::Intent.fresh?
-      live = self.foes.reject {|f| f.respond_to?(:dead?) && f.dead? }.reject {|f| f.respond_to?(:gone?) && f.gone? }
+      live = self.foes.reject { |f| f.respond_to?(:dead?) && f.dead? }.reject { |f| f.respond_to?(:gone?) && f.gone? }
       role = action.is_a?(Symbol) ? nil : action.class.role
       if role == :disabler
         pid = Shiva::Intent.priority_id
