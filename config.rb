@@ -19,6 +19,31 @@ module Shiva
         drop: [],
       }
 
+      WarriorConfig = {
+        enabled: false,
+        weapon_mode: :katar,
+        enable_fury: true,
+        enable_bearhug: false,
+        enable_holler: false,
+        enable_disarm: true,
+        enable_berserk_break: true,
+        use_shield_trample: false,
+        use_shield_bash: false,
+        use_shield_throw: false,
+        reserve_floor: 25,
+        high_budget_buffer: 45,
+        emergency_floor: 5,
+        aoe_min_upright: 2,
+        bellow_all_min_upright: 2,
+        safe_attack_stance: "offensive",
+        high_danger_attack_stance: "advance",
+        idle_stance: "guarded",
+        high_danger_idle_stance: "defensive",
+        pulse_seconds: 60,
+        dry_run: false,
+        reaction_prompt: nil,
+      }
+
       PaladinConfig = {
         enabled: false,
         weapon_noun: "hammer",
@@ -84,6 +109,7 @@ module Shiva
         bounty:    BountyConfig,
         environs: EnvironsConfig,
         paladin: PaladinConfig,
+        warrior: WarriorConfig,
       }
     end
 
@@ -147,6 +173,10 @@ module Shiva
 
     def self.paladin
       @config[:paladin] || {}
+    end
+
+    def self.warrior
+      @config[:warrior] || {}
     end
 
     def self.bounty_boost()

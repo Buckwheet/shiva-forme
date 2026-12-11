@@ -10,6 +10,7 @@ module Shiva
       foe.tall? and
       not self.env.seen.include?(foe.id) and
       CMan.feint > 3 and
+      (not defined?(Shiva::Warrior) or not Shiva::Warrior.enabled? or Shiva::Warrior.prefer?(foe, self.env.foes)) and
       checkstamina > 20
     end
 

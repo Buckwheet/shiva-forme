@@ -15,6 +15,7 @@ module Shiva
     def available?(foe)
       not foe.nil? and
       checkstamina > 20 and
+      (not defined?(Shiva::Warrior) or not Shiva::Warrior.enabled? or Shiva::Warrior.prefer?(foe, self.env.foes)) and
       if use_growl?
         Warcry.available?("growl") and
         Time.now > self.cooldown
