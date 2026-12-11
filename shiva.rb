@@ -60,7 +60,28 @@ module Shiva
     }
     return if foes.empty?
     env.step_mode = true
-    Main.new(env).make_decision
+    decision = Main.new(env).make_decision
+    begin
+      available = env.available_actions.reject {|a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
+      chosen = decision.to_sym rescue nil
+      foe = env.foe rescue nil
+      chosen_action = available.find {|a| a.to_sym == chosen } rescue nil
+      priority_of = -> (a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
+      skipped = available.reject {|a| a.to_sym == chosen }.first(3).map {|a|
+        { action: a.to_sym, priority: priority_of.(a) }
+      }
+      Shiva::StepLog.write({
+        char: Char.name,
+        room: (Room.current.id rescue nil),
+        action: chosen || "noop",
+        target: foe.nil? ? nil : { id: foe.id, noun: foe.noun, status: foe.status },
+        stamina: (Char.stamina rescue nil),
+        mana: (Char.mana rescue nil),
+        priority: (chosen_action ? priority_of.(chosen_action) : nil),
+        skipped: skipped
+      })
+    rescue nil
+    end
   end
 
   def self.run_once(env_name)
