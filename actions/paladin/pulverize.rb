@@ -17,7 +17,7 @@ module Shiva
 
     def apply(foe)
       waitrt?
-      foe, cmd = Shiva::Paladin.resolve_live_target(foe, "weapon pulverize #{foe.id}", self.env.foes)
+      foe, cmd = Shiva::Paladin.resolve_live_target(foe, "weapon pulverize ##{foe.id}", self.env.foes)
       return if foe.nil?
 
       Shiva::Paladin.enter_attack_stance

@@ -233,4 +233,32 @@ class TestPaladin < Minitest::Test
     assert state[:last_pulverize] > Time.now - 10
     assert_equal 1, state[:swings]
   end
+
+  def test_seven_actions_send_command_with_hash_target
+    actions = [
+      Shiva::PaladinShieldTrample,
+      Shiva::PaladinShieldThrow,
+      Shiva::PaladinPulverize,
+      Shiva::PaladinChastise,
+      Shiva::PaladinPummel,
+      Shiva::PaladinExcoriate,
+      Shiva::PaladinHurl
+    ]
+    actions.each do |klass|
+      $put_calls = []
+      foe, other = foe_pair
+      env = FakeEnv.new(name: :main, foes: [foe, other])
+      klass.new(env).apply(foe)
+      cmds = $put_calls.map { |c| c.first }
+      assert cmds.any? { |c| c.end_with?('#1') }, "#{klass} did not send command ending in #1: #{cmds.inspect}"
+    end
+  end
+
+  def test_resolve_live_target_dead_foe_returns_fallback_hash_id
+    dead = FakeFoe.new(id: 1, noun: 'human', status: ['dead'])
+    live = FakeFoe.new(id: 2, noun: 'human', status: [])
+    fallback, cmd = Shiva::Paladin.resolve_live_target(dead, 'hurl #1', [dead, live])
+    assert_equal live, fallback
+    assert_equal 'hurl #2', cmd
+  end
 end
