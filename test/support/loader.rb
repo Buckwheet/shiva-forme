@@ -13,4 +13,5 @@ ROOT = File.expand_path("../..", __dir__)
   actions/combat/tackle.rb
   actions/combat/berserk.rb
   actions/combat/shield-throw.rb
+  actions/combat/punch.rb
 ].each {|f| load File.join(ROOT, f) }
