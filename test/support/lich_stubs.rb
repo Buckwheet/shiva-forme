@@ -155,6 +155,7 @@ $checkrt = 0
 $hidden = false
 $muckled = false
 $stunned = false
+$checkstance = nil
 
 def checkstamina; $checkstamina; end
 def checkrt; $checkrt; end
@@ -163,8 +164,18 @@ def muckled?; $muckled; end
 def stunned?; $stunned; end
 def group_empty?; Group.empty?; end
 def checkstamina=(v); $checkstamina = v; end
+def checkstance; $checkstance; end
+def checkstance=(v); $checkstance = v; end
+
+$get_lines = nil
 
 def fput(*_args); end
+def put(*_args); end
+def clear; end
+def get?(*_args)
+  return nil if $get_lines.nil?
+  $get_lines.empty? ? nil : $get_lines.shift
+end
 def waitrt?; end
 def dothistimeout(*_args); nil; end
 def wait_until(*); end
@@ -206,7 +217,9 @@ module TestStubHelpers
     $hidden = false
     $muckled = false
     $stunned = false
+    $checkstance = nil
     $rand_value = 0.5
+    $get_lines = nil
   end
 end
 

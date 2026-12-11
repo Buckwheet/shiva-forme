@@ -20,8 +20,19 @@ module Shiva
 
     def apply(foe)
       waitrt?
-      fput "shield trample ##{foe.id}"
-      Shiva::Paladin.state[:last_trample] = Time.now
+      foe, cmd = Shiva::Paladin.resolve_live_target(foe, "shield trample #{foe.id}", self.env.foes)
+      return if foe.nil?
+
+      Shiva::Paladin.enter_attack_stance
+      lines = Shiva::Paladin.execute_and_capture(cmd, Shiva::Paladin::STOP_RE, 3.5)
+      executed = lines.any? { |l| l =~ /Roundtime:|assault complete/i }
+      Shiva::Paladin.state[:last_trample] = Time.now if executed
+      Shiva::Paladin.sync_state_from_lines(lines)
+      if Shiva::Paladin.state[:active]
+        Shiva::Paladin.state[:swings] += Shiva::Paladin.count_own_swings(lines)
+      end
+      waitrt?
+      Shiva::Paladin.restore_defend_stance
     end
   end
 end

@@ -6,7 +6,13 @@ module Shiva
 
     STRING_ON_RE = /begins tugging on your very existence/i
     STRING_OFF_RE = /tugging on your very existence ceases|Lacking the essence to feed your|tugging sensation in your limbs begins to fade/i
-    OVEREXERT_RE = /loud \*POP\* come from your muscles|muscles ache much too badly|overexert|pushed yourself too far/i
+    OVEREXERT_RE = /loud \*POP\* come from your muscles|muscles ache much too badly/i
+    ABORT_RE = /already dead|little bit late|do not currently have a target|lying down|What were you referring to|\bwhat\?|Wait \d+ sec|\.\.\.wait \d+ sec/i
+    OWN_SINGLE_RE = /^(?:You (?:throw|swing|hurl)\b|With deliberate brutality, you bring your\b|With a quick flick of your wrist, you deftly send\b)/i
+    OWN_AOE_RE = /^You wheel your .* to pulverize\b/i
+    OTHER_ACTOR_RE = /^(?!You\b|With deliberate brutality\b|With a quick flick of your wrist\b)[A-Z][a-z]+ (?:fires|throws|swings|attempts to punch|slashes|thrusts|hurls|launches|angles|turns|sweeps|nocks)\b/
+    STOP_RE = Regexp.union(/Roundtime:/i, ABORT_RE, OVEREXERT_RE)
+    PUMMEL_STOP_RE = Regexp.union(/assault complete/i, ABORT_RE, OVEREXERT_RE)
 
     DEFAULT_CONFIG = {
       enabled: false,
@@ -123,6 +129,72 @@ module Shiva
         state[:overexerted_until] = Time.now + 600
         deactivate_string if state[:active]
       end
+    end
+
+    def self.foe_alive?(foe)
+      return false if foe.nil?
+      status = foe.respond_to?(:status) ? foe.status : nil
+      status = status.join(" ") if status.is_a?(Array)
+      status = status.to_s
+      status !~ /dead|gone/i
+    end
+
+    def self.resolve_live_target(foe, cmd, foes = nil)
+      return [foe, cmd] if foe_alive?(foe)
+      fallback = (foes || []).find { |f| foe_alive?(f) }
+      return [nil, nil] if fallback.nil?
+      [fallback, cmd.sub(/##{Regexp.escape(foe.id.to_s)}\b/, "##{fallback.id}")]
+    end
+
+    def self.enter_attack_stance
+      stance = config[:attack_stance]
+      return if stance.nil? || stance.empty? || stance == "none"
+      return if checkstance.to_s.downcase == stance
+      put "stance #{stance}"
+    end
+
+    def self.restore_defend_stance
+      stance = config[:defend_stance]
+      return if stance.nil? || stance.empty? || stance == "none"
+      return if checkstance.to_s.downcase == stance
+      put "stance #{stance}"
+    end
+
+    def self.execute_and_capture(cmd, stop_re, timeout = 3.5)
+      lines = []
+      deadline = Time.now + timeout
+      clear
+      put cmd
+      while Time.now < deadline
+        line = get?
+        if line.nil?
+          sleep 0.05
+          next
+        end
+        lines << line
+        break if line =~ stop_re
+      end
+      lines
+    end
+
+    def self.count_own_swings(lines)
+      swings = 0
+      mode = nil # :single or :aoe
+
+      lines.each do |l|
+        if l =~ OWN_AOE_RE
+          mode = :aoe
+        elsif l =~ OWN_SINGLE_RE
+          mode = :single
+        elsif l =~ /Roundtime:|Cast Roundtime/i || l =~ OTHER_ACTOR_RE
+          mode = nil
+        elsif mode && l =~ /^\s*(?:AS|CS): \+|evades the (?:missile|attack)|blocks the (?:missile|attack)/i
+          swings += 1
+          mode = nil if mode == :single
+        end
+      end
+
+      swings
     end
   end
 end

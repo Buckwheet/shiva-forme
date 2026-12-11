@@ -148,4 +148,89 @@ class TestPaladin < Minitest::Test
       refute action.available?(foe)
     end
   end
+
+  def test_pummel_guard_active_with_three_swings_unavailable
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    action = Shiva::PaladinPummel.new(env)
+    state[:active] = true
+    state[:swings] = 3
+    refute action.available?(foe)
+  end
+
+  def test_pummel_guard_inactive_available
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    action = Shiva::PaladinPummel.new(env)
+    state[:active] = false
+    state[:swings] = 3
+    assert action.available?(foe)
+  end
+
+  def test_overexertion_line_sets_lockout_and_blocks_stamina_moves
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    $get_lines = ["You hear a loud *POP* come from your muscles!"]
+    Shiva::PaladinHurl.new(env).apply(foe)
+    assert state[:overexerted_until] > Time.now + 100
+    refute Shiva::PaladinShieldThrow.new(env).available?(foe)
+    refute Shiva::PaladinPummel.new(env).available?(foe)
+  end
+
+  def test_other_player_pop_does_not_set_lockout
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    $get_lines = ["You hear a loud *POP* come from Karkith's muscles!", "Roundtime: 1"]
+    Shiva::PaladinHurl.new(env).apply(foe)
+    assert state[:overexerted_until] <= Time.now
+  end
+
+  def test_string_off_line_deactivates_and_zeroes_swings
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    state[:active] = true
+    state[:swings] = 3
+    $get_lines = ["Lacking the essence to feed your exotic hammer's power, the tugging sensation in your limbs begins to fade.  The surge of power slowly dissipates.", "Roundtime: 1"]
+    Shiva::PaladinHurl.new(env).apply(foe)
+    refute state[:active]
+    assert_equal 0, state[:swings]
+  end
+
+  def test_count_own_swings_counts_single_and_aoe_ignores_others
+    lines = [
+      "With a quick flick of your wrist, you deftly send an exotic hammer into flight.",
+      "  AS: +875 vs DS: +794 with AvD: +32 + d100 roll: +52 = +165",
+      "With deliberate brutality, you bring your hammer around to pummel an eyeless black valravn!",
+      "  CS: +429 - TD: +380 ..."
+    ]
+    assert_equal 2, Shiva::Paladin.count_own_swings(lines)
+
+    other_lines = ["Karkith swings his hammer!", "  AS: +875 ..."]
+    assert_equal 0, Shiva::Paladin.count_own_swings(other_lines)
+
+    aoe_lines = [
+      "You wheel your hammer around to pulverize your enemies!",
+      "  AS: +100 ...",
+      "  AS: +200 ..."
+    ]
+    assert_equal 2, Shiva::Paladin.count_own_swings(aoe_lines)
+  end
+
+  def test_cooldown_not_set_without_roundtime
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    $get_lines = ["What were you referring to?"]
+    Shiva::PaladinPulverize.new(env).apply(foe)
+    assert state[:last_pulverize] <= Time.now - 10
+  end
+
+  def test_cooldown_set_when_roundtime_seen
+    foe, other = foe_pair
+    env = FakeEnv.new(name: :main, foes: [foe, other])
+    state[:active] = true
+    $get_lines = ["You wheel your hammer around to pulverize your enemies!", "  AS: +100 ...", "Roundtime: 3.5"]
+    Shiva::PaladinPulverize.new(env).apply(foe)
+    assert state[:last_pulverize] > Time.now - 10
+    assert_equal 1, state[:swings]
+  end
 end

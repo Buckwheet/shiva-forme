@@ -16,6 +16,10 @@ module Shiva
 
     def apply(foe)
       waitrt?
+      stance = Shiva::Paladin.config[:defend_stance]
+      unless stance.nil? || stance.empty? || stance == "none" || checkstance.to_s.downcase == stance
+        put "stance #{stance}"
+      end
       Spell[1607].cast
       Shiva::Paladin.state[:last_rejuv] = Time.now
     end

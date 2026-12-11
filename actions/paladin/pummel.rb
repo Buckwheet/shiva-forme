@@ -16,11 +16,19 @@ module Shiva
 
     def apply(foe)
       waitrt?
-      fput "weapon pummel ##{foe.id}"
-      Shiva::Paladin.state[:last_pummel] = Time.now
+      foe, cmd = Shiva::Paladin.resolve_live_target(foe, "weapon pummel #{foe.id}", self.env.foes)
+      return if foe.nil?
+
+      Shiva::Paladin.enter_attack_stance
+      lines = Shiva::Paladin.execute_and_capture(cmd, Shiva::Paladin::PUMMEL_STOP_RE, 6.5)
+      executed = lines.any? { |l| l =~ /Roundtime:|assault complete/i }
+      Shiva::Paladin.state[:last_pummel] = Time.now if executed
+      Shiva::Paladin.sync_state_from_lines(lines)
       if Shiva::Paladin.state[:active]
-        Shiva::Paladin.state[:swings] += 1
+        Shiva::Paladin.state[:swings] += Shiva::Paladin.count_own_swings(lines)
       end
+      waitrt?
+      Shiva::Paladin.restore_defend_stance
     end
   end
 end
