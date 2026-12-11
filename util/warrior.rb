@@ -22,7 +22,7 @@ module Shiva
       high_danger_idle_stance: 'defensive',
       pulse_seconds: 60,
       dry_run: false,
-      reaction_prompt: nil
+      reaction_prompt: /^You could use this opportunity to (Riposte|Overpower|Reverse Strike)!$/
     }.freeze
 
     MOVE_COSTS = {
@@ -78,6 +78,9 @@ module Shiva
     SOFT_DISABLED_STATUS = /kneeling|sitting|rooted/i
 
     @reaction_ready = false
+    @reaction_ready_at = nil
+    @offered_reaction = nil
+    @overexerted_until = Time.at(0)
 
     class << self
       attr_accessor :reaction_ready
@@ -94,12 +97,6 @@ module Shiva
 
     def self.enabled?
       config[:enabled] == true
-    end
-
-    def self.overexerted?
-      return true if defined?(Effects::Debuffs) && Effects::Debuffs.respond_to?(:active?) && Effects::Debuffs.active?('Overexerted')
-
-      Char.stamina.to_i <= 0
     end
 
     def self.can_afford?(move, buffer: nil)
@@ -195,19 +192,136 @@ module Shiva
 
     def self.reaction_pattern
       pattern = config[:reaction_prompt]
-      pattern.to_s.empty? ? nil : pattern
+      return nil if pattern.nil?
+
+      pattern = pattern.to_s
+      return nil if pattern.empty?
+
+      pattern.is_a?(Regexp) ? pattern : Regexp.new(pattern)
     end
 
     def self.reaction_ready?
-      !reaction_pattern.nil? && @reaction_ready == true
+      return false if reaction_pattern.nil?
+      return false unless @reaction_ready == true
+      return false if @reaction_ready_at.nil?
+      return false if Time.now - @reaction_ready_at > 5
+
+      true
     end
 
     def self.mark_reaction_ready!
       @reaction_ready = true
+      @reaction_ready_at = Time.now
     end
 
     def self.clear_reaction_ready!
       @reaction_ready = false
+      @reaction_ready_at = nil
+      @offered_reaction = nil
+    end
+
+    def self.offered_reaction
+      reaction_ready? ? @offered_reaction : nil
+    end
+
+    def self.offered_reaction?(name)
+      return false unless reaction_ready?
+      return true if @offered_reaction.nil?
+
+      @offered_reaction == name.to_s.downcase.gsub(/\s+/, '')
+    end
+
+    def self.handle_line(line)
+      pattern = reaction_pattern
+      return line unless enabled? && pattern
+
+      if line =~ pattern
+        mark_reaction_ready!
+        @offered_reaction = Regexp.last_match(1).to_s.downcase.gsub(/\s+/, '')
+      end
+      line
+    end
+
+    def self.install_reaction_hook!
+      return unless enabled? && reaction_pattern
+      return unless defined?(DownstreamHook)
+      return if DownstreamHook.list.include?('shiva_warrior_reaction')
+
+      DownstreamHook.add('shiva_warrior_reaction', ->(line) { handle_line(line) })
+    end
+
+    OVEREXERT_RE = Regexp.union(
+      /loud \*POP\* come from your muscles/i,
+      /muscles ache much too badly/i,
+      /overexert/i,
+      /pushed yourself too far/i
+    ).freeze
+
+    def self.note_overexertion!
+      @overexerted_until = Time.now + 600
+    end
+
+    def self.overexerted?
+      return true if effects_overexerted?
+      return true if Time.now < @overexerted_until
+
+      Char.stamina.to_i <= 0
+    end
+
+    def self.effects_overexerted?
+      defined?(Effects::Debuffs) && Effects::Debuffs.respond_to?(:active?) && Effects::Debuffs.active?('Overexerted')
+    end
+
+    def self.capture_lines(cmd, stop_re, timeout = 3.5)
+      lines = []
+      deadline = Time.now + timeout
+      clear
+      put cmd
+      loop do
+        break if Time.now >= deadline
+
+        line = get?
+        next if line.nil?
+
+        lines << line
+        break if line =~ stop_re
+      end
+      lines
+    end
+
+    def self.attack_stance(danger)
+      danger == :high ? config[:high_danger_attack_stance] : config[:safe_attack_stance]
+    end
+
+    def self.idle_stance(danger)
+      danger == :high ? config[:high_danger_idle_stance] : config[:idle_stance]
+    end
+
+    def self.enter_attack_stance(danger)
+      stance = attack_stance(danger)
+      return if stance.nil? || stance.empty? || stance.to_s == 'none'
+      return if checkstance.to_s.downcase == stance.to_s.downcase
+
+      put "stance #{stance}"
+    end
+
+    def self.restore_idle_stance(danger)
+      stance = idle_stance(danger)
+      return if stance.nil? || stance.empty? || stance.to_s == 'none'
+      return if checkstance.to_s.downcase == stance.to_s.downcase
+
+      put "stance #{stance}"
+    end
+
+    def self.perform_stamina_attack(_foe, cmd, env:)
+      d = danger(env.foes)
+      enter_attack_stance(d)
+      lines = capture_lines(cmd, /Roundtime:/i)
+      restore_idle_stance(d)
+      note_overexertion! if lines.any? { |l| l =~ OVEREXERT_RE }
+      lines
     end
   end
 end
+
+Shiva::Warrior.install_reaction_hook!

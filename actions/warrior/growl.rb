@@ -14,7 +14,8 @@ module Shiva
     end
 
     def apply(foe)
-      fput "warcry growl #{foe.id}"
+      lines = Warrior.capture_lines("warcry growl ##{foe.id}", /Roundtime:/i)
+      Warrior.note_overexertion! if lines.any? { |l| l =~ Warrior::OVEREXERT_RE }
     end
   end
 end

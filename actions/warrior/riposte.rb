@@ -6,13 +6,14 @@ module Shiva
 
     def available?(foe)
       Warrior.enabled? and
-      Warrior.reaction_ready? and
+      Warrior.offered_reaction?("riposte") and
       Warrior.config[:weapon_mode] != :thw and
       not foe.nil?
     end
 
     def apply(foe)
-      fput "weapon riposte #{foe.id}"
+      Warrior.clear_reaction_ready!
+      fput "weapon riposte ##{foe.id}"
     end
   end
 end

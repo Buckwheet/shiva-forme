@@ -35,6 +35,7 @@ class TestWarrior < Minitest::Test
   def setup
     reset_lich_stubs
     Shiva::Warrior.clear_reaction_ready!
+    Shiva::Warrior.instance_variable_set(:@overexerted_until, Time.at(0))
     Shiva::Config.warrior_override = { enabled: true }
   end
 
@@ -122,10 +123,133 @@ class TestWarrior < Minitest::Test
   def test_reactions_never_available_without_configured_pattern
     foe = foe("Human")
     env = FakeEnv.new(name: :main, foes: [foe])
+    enable_pack(reaction_prompt: nil)
     Shiva::Warrior.mark_reaction_ready!
     refute Shiva::WarriorRiposte.new(env).available?(foe)
     refute Shiva::WarriorOverpower.new(env).available?(foe)
     refute Shiva::WarriorReverseStrike.new(env).available?(foe)
+  end
+
+  def test_handle_line_sets_flag_with_configured_pattern_only
+    enable_pack(reaction_prompt: nil)
+    Shiva::Warrior.handle_line("You could use this opportunity to Riposte!")
+    refute Shiva::Warrior.reaction_ready?
+
+    enable_pack(reaction_prompt: /reaction ready/i)
+    Shiva::Warrior.handle_line("reaction ready")
+    assert Shiva::Warrior.reaction_ready?
+  end
+
+  def test_handle_line_default_pattern_matches_real_reaction_line
+    enable_pack
+    line = "You could use this opportunity to Riposte!"
+    assert_equal line, Shiva::Warrior.handle_line(line)
+    assert Shiva::Warrior.reaction_ready?
+    assert_equal "riposte", Shiva::Warrior.offered_reaction
+  end
+
+  def test_handle_line_ignores_non_matching_lines
+    enable_pack
+    Shiva::Warrior.handle_line("Amazingly, you manage to parry the attack with your handaxe!")
+    refute Shiva::Warrior.reaction_ready?
+  end
+
+  def test_reaction_flag_cleared_by_apply
+    foe = foe("Human")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    enable_pack
+    Shiva::Warrior.handle_line("You could use this opportunity to Riposte!")
+    assert Shiva::Warrior.reaction_ready?
+    Shiva::WarriorRiposte.new(env).apply(foe)
+    refute Shiva::Warrior.reaction_ready?
+  end
+
+  def test_reaction_flag_expires_after_five_seconds
+    foe = foe("Human")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    enable_pack
+    Shiva::Warrior.handle_line("You could use this opportunity to Riposte!")
+    assert Shiva::Warrior.reaction_ready?
+    Shiva::Warrior.instance_variable_set(:@reaction_ready_at, Time.now - 6)
+    refute Shiva::Warrior.reaction_ready?
+  end
+
+  def test_each_reaction_available_only_after_its_prompt
+    foe = foe("Human")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    enable_pack(weapon_mode: :thw)
+    Shiva::Warrior.handle_line("You could use this opportunity to Overpower!")
+    assert Shiva::WarriorOverpower.new(env).available?(foe)
+    refute Shiva::WarriorReverseStrike.new(env).available?(foe)
+    assert Shiva::WarriorRiposte.new(env).available?(foe) == false
+  end
+
+  def test_targeted_commands_include_hash_id
+    foe = foe("Grim Gigas Skald", id: 42)
+    env = FakeEnv.new(name: :main, foes: [foe])
+    Char.stamina = 100
+
+    Shiva::WarriorRiposte.new(env).apply(foe)
+    assert $fput_calls.flatten.any? { |c| c.include?("riposte #42") }
+
+    enable_pack(weapon_mode: :thw)
+    Shiva::WarriorOverpower.new(env).apply(foe)
+    assert $fput_calls.flatten.any? { |c| c.include?("overpower #42") }
+
+    Shiva::WarriorReverseStrike.new(env).apply(foe)
+    assert $fput_calls.flatten.any? { |c| c.include?("reversestrike #42") }
+
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorDisarm.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("disarm #42") }
+
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorFury.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("fury #42") }
+
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorShieldTrample.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("trample #42") }
+
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorBellowSingle.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("bellow #42") }
+
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorGrowl.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("growl #42") }
+  end
+
+  def test_overexertion_line_makes_stamina_moves_unavailable
+    foe = foe("Grim Gigas Skald")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    Char.stamina = 100
+    $get_lines = ["You hear a loud *POP* come from your muscles!", "Roundtime: 1"]
+    Shiva::WarriorBellowSingle.new(env).apply(foe)
+    assert Shiva::Warrior.overexerted?
+    refute Shiva::WarriorBellowAll.new(env).available?(foe)
+    refute Shiva::WarriorFury.new(env).available?(foe)
+  end
+
+  def test_bellow_and_growl_do_not_switch_to_offensive
+    foe = foe("Grim Gigas Skald")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    Char.stamina = 100
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorBellowSingle.new(env).apply(foe)
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorGrowl.new(env).apply(foe)
+    refute $put_calls.flatten.any? { |c| c.include?("stance") }
+  end
+
+  def test_fury_enters_and_restores_stance
+    foe = foe("Behemothic Gorefrost Golem")
+    env = FakeEnv.new(name: :main, foes: [foe])
+    Char.stamina = 100
+    $get_lines = ["Roundtime: 1"]
+    Shiva::WarriorFury.new(env).apply(foe)
+    assert $put_calls.flatten.any? { |c| c.include?("stance offensive") }
+    assert $put_calls.flatten.any? { |c| c.include?("stance guarded") }
   end
 
   def test_reactions_unavailable_when_flag_not_set

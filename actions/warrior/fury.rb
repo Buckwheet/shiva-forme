@@ -15,7 +15,7 @@ module Shiva
     end
 
     def apply(foe)
-      fput "weapon fury #{foe.id}"
+      Warrior.perform_stamina_attack(foe, "weapon fury ##{foe.id}", env: self.env)
     end
   end
 end

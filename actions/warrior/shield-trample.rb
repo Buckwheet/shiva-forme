@@ -26,7 +26,7 @@ module Shiva
     end
 
     def apply(foe)
-      fput "shield trample #{foe.id}"
+      Warrior.perform_stamina_attack(foe, "shield trample ##{foe.id}", env: self.env)
     end
   end
 end

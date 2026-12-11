@@ -15,7 +15,7 @@ module Shiva
     end
 
     def apply(foe)
-      fput "cman disarm #{foe.id}"
+      Warrior.perform_stamina_attack(foe, "cman disarm ##{foe.id}", env: self.env)
     end
   end
 end

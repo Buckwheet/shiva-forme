@@ -168,9 +168,11 @@ def checkstance; $checkstance; end
 def checkstance=(v); $checkstance = v; end
 
 $get_lines = nil
+$fput_calls = []
+$put_calls = []
 
-def fput(*_args); end
-def put(*_args); end
+def fput(*args); $fput_calls << args; end
+def put(*args); $put_calls << args; end
 def clear; end
 def get?(*_args)
   return nil if $get_lines.nil?
@@ -220,6 +222,8 @@ module TestStubHelpers
     $checkstance = nil
     $rand_value = 0.5
     $get_lines = nil
+    $fput_calls = []
+    $put_calls = []
   end
 end
 

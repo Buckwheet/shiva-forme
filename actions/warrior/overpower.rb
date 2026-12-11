@@ -6,13 +6,14 @@ module Shiva
 
     def available?(foe)
       Warrior.enabled? and
-      Warrior.reaction_ready? and
+      Warrior.offered_reaction?("overpower") and
       Warrior.config[:weapon_mode] == :thw and
       not foe.nil?
     end
 
     def apply(foe)
-      fput "weapon overpower #{foe.id}"
+      Warrior.clear_reaction_ready!
+      fput "weapon overpower ##{foe.id}"
     end
   end
 end
