@@ -88,10 +88,23 @@ class TestIntent < Minitest::Test
       FakeFoe.new(id: 1, noun: "human", status: [], tall: true),
       FakeFoe.new(id: 2, noun: "human", status: [], tall: true)
     ]
-    Room.current = RoomStub.new(1)
+    stub_room
     Group.empty = true
     Shiva::Actions::Known.clear
     Shiva::Environment.find(:buckhunter).reset!
+  end
+
+  def stub_room
+    # test_step_log redefines Room.current; restore our stub for these tests
+    @orig_room_current = Room.singleton_class.instance_method(:current)
+    Room.define_singleton_method(:current) { @current }
+    Room.current = RoomStub.new(1)
+  end
+
+  def teardown
+    return unless @orig_room_current
+
+    Room.singleton_class.send(:define_method, :current, @orig_room_current)
   end
 
   def register(*classes)
