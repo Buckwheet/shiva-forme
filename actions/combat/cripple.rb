@@ -1,5 +1,9 @@
 module Shiva
   class Cripple < Action
+    def self.role
+      :disabler
+    end
+
     Immune = %w(crawler cerebralite)
     Seen  = []
 

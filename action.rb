@@ -3,6 +3,10 @@ module Shiva
     def self.inherited(action)
       Actions.register(action)
     end
+
+    def self.role
+      :damage
+    end
     
     def self.call(action, *args)
       begin

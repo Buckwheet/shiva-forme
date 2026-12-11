@@ -1,5 +1,9 @@
 module Shiva
   class WarriorShieldTrample < Action
+    def self.role
+      :disabler
+    end
+
     def priority
       16
     end

@@ -1,5 +1,9 @@
 module Shiva
   class PaladinShieldTrample < Action
+    def self.role
+      :disabler
+    end
+
     def priority
       20
     end

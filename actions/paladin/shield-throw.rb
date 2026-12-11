@@ -1,5 +1,9 @@
 module Shiva
   class PaladinShieldThrow < Action
+    def self.role
+      :disabler
+    end
+
     def priority
       30
     end

@@ -1,5 +1,9 @@
 module Shiva
   class WarriorBellowSingle < Action
+    def self.role
+      :disabler
+    end
+
     def priority
       8
     end
