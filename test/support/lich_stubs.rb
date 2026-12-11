@@ -66,6 +66,25 @@ class CManStub
 end
 CMan = CManStub.new
 
+class ShieldStub
+  def initialize
+    @values = Hash.new(0)
+  end
+  def method_missing(name, *args)
+    if name.to_s.end_with?("=")
+      @values[name.to_s.chomp("=").to_sym] = args[0]
+      return args[0]
+    end
+    return @values[name] if args.empty?
+    @values[name] = args[0]
+  end
+  def respond_to_missing?(name, include_private = false); true; end
+  def reset!
+    @values.clear
+  end
+end
+Shield = ShieldStub.new
+
 class WeaponStub
   def initialize
     @values = Hash.new(0)
@@ -213,6 +232,7 @@ module TestStubHelpers
     Effects::Cooldowns.active = Set.new
     Spell.reset!
     CMan.reset!
+    Shield.reset!
     Weapon.reset!
     Tactic.reset!
     Group.reset!
