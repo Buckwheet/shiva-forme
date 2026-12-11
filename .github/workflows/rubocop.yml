@@ -1,0 +1,22 @@
+name: rubocop
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+jobs:
+  rubocop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: reviewdog/action-rubocop@v2
+        with:
+          rubocop_version: 1.92.1
+          skip_install: false
+          use_bundler: false
+          reporter: github-pr-review
+          filter_mode: added      # only lines this PR adds
+          fail_level: warning     # Lint (warning) and worse fail the check; style offenses are comments only
