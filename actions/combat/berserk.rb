@@ -18,7 +18,7 @@ module Shiva
       CMan.berserk > 5 and
       Char.stamina > 35 and
       self.break_out? and
-      Group.empty?
+      (Group.empty? or (defined?(Shiva::Warrior) && Shiva::Warrior.enabled?))
     end
 
     def apply(_foe)

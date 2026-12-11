@@ -1,5 +1,9 @@
 module Shiva
   class ShieldThrow < Action
+    def self.role
+      :disabler
+    end
+
     def priority
       4
     end

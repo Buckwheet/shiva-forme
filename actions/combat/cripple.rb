@@ -1,5 +1,9 @@
 module Shiva
   class Cripple < Action
+    def self.role
+      :disabler
+    end
+
     Immune = %w(crawler cerebralite)
     Seen  = []
 
@@ -23,6 +27,7 @@ module Shiva
       not hidden? and
       foe.status.empty? and
       not CMan.hamstring > 0 and
+      (not defined?(Shiva::Warrior) or not Shiva::Warrior.enabled? or Shiva::Warrior.prefer?(foe, self.env.foes)) and
       rand > 0.2
     end
 

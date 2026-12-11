@@ -26,9 +26,17 @@ module Shiva
       return self.env.foes.size > 1
     end
 
+    def min_mana
+      if defined?(Shiva::Config) && Shiva::Config.respond_to?(:get)
+        cfg = Shiva::Config.get("sonic_disruption.min_mana") rescue nil
+        return cfg if cfg.is_a?(Numeric)
+      end
+      return $shiva_sonic_min_mana if defined?($shiva_sonic_min_mana) && $shiva_sonic_min_mana.is_a?(Numeric)
+      60
+    end
+
     def normal_check?
-      percentmana > 60 and
-      self.env.foes.size >= HordeSize and
+      percentmana > min_mana and
       not %i(moonsedge_castle).include?(self.env.name)
     end
 
@@ -44,18 +52,22 @@ module Shiva
       end
     end
 
-    def aoe()
-      #if dothistimeout("incant 1030 #%s" % foe.id, 2, %r{You weave another verse into your harmony})
-      multifput "prep 1030", "cast"
+    def aoe
+      if self.duskruin?
+        multifput "prep 1030", "cast"
+      else
+        fput "incant 1030 open"
+      end
       @last_cast_type = :aoe
       @renew_room = XMLData.room_id
     end
 
     def focus(foe)
-      if dothistimeout("incant 1030 #%s" % foe.id, 2, %r{You weave another verse into your harmony})
-        @last_cast_type = foe.id
-        @renew_room = XMLData.room_id
-      end
+      fput "target #%s" % foe.id
+      return unless dothistimeout("incant 1030 closed", 2, %r{You weave another verse into your harmony})
+
+      @last_cast_type = foe.id
+      @renew_room = XMLData.room_id
     end
 
     module Outcomes

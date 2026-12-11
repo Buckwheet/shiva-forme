@@ -9,9 +9,11 @@ def dead?; false; end
 
 class CreatureStub
   def initialize(obj); @obj = obj; end
+
   def method_missing(name, *args)
     @obj.respond_to?(name) ? @obj.send(name, *args) : super
   end
+
   def respond_to_missing?(_name, _inc = false); true; end
 end
 Creature = CreatureStub
@@ -30,12 +32,12 @@ end
 # ---- load shiva.rb (skip its config require and bottom-of-file imports) ----
 require "tmpdir"
 require "fileutils"
-__tmp_home = Dir.mktmpdir
-FileUtils.mkdir_p(File.join(__tmp_home, "gemstone", "shiva"))
-File.write(File.join(__tmp_home, "gemstone", "shiva", "action.rb"), "")
-File.write(File.join(__tmp_home, "gemstone", "shiva", "actions.rb"), "")
-__orig_home = ENV["HOME"]
-ENV["HOME"] = __tmp_home
+tmp_home = Dir.mktmpdir
+FileUtils.mkdir_p(File.join(tmp_home, "gemstone", "shiva"))
+File.write(File.join(tmp_home, "gemstone", "shiva", "action.rb"), "")
+File.write(File.join(tmp_home, "gemstone", "shiva", "actions.rb"), "")
+orig_home = ENV["HOME"]
+ENV["HOME"] = tmp_home
 $LOADED_FEATURES << File.expand_path("../config.rb", __dir__)
 module Shiva
   module Config
@@ -43,14 +45,14 @@ module Shiva
   end
 end
 require_relative "../shiva"
-ENV["HOME"] = __orig_home
+ENV["HOME"] = orig_home
 
 # ---- load the step-relevant files ----
 %w[
   environment.rb
   stages/main.rb
   environments/buckhunter.rb
-].each {|f| load File.join(ROOT, f) }
+].each { |f| load File.join(ROOT, f) }
 
 # ---- test actions ----
 $shiva_step_calls = []
@@ -88,7 +90,7 @@ class TestStep < Minitest::Test
 
   def register_actions(*classes)
     Shiva::Actions::Known.clear
-    classes.each {|c| Shiva::Actions.register(c) }
+    classes.each { |c| Shiva::Actions.register(c) }
     Shiva::Environment.find(:buckhunter).reset!
   end
 
@@ -133,5 +135,40 @@ class TestStep < Minitest::Test
     # check would raise. Follower assistance must work regardless.
     Shiva.step
     assert_equal [:probe], $shiva_step_calls
+  end
+end
+
+class TestStepRebuild < Minitest::Test
+  include TestStubHelpers
+
+  def setup
+    reset_lich_stubs
+    $shiva_step_calls = []
+    $shiva_step_loaded = true
+    $bigshot_should_rest = false
+    GameObj.targets = [FakeFoe.new(id: 1, noun: "human", status: [], tall: true)]
+    Group.empty = true
+  end
+
+  def test_step_rebuilds_actions_registered_after_env_init
+    Shiva::Actions::Known.clear
+    Shiva::Environment.find(:buckhunter).reset!
+    Shiva::Actions.register(StepProbeAction)
+    Shiva.step
+    assert_equal [:probe], $shiva_step_calls
+  end
+
+  def test_step_does_not_rebuild_actions_on_second_call
+    Shiva::Actions::Known.clear
+    Shiva::Actions.register(StepProbeAction)
+    env = Shiva::Environment.find(:buckhunter)
+    env.reset!
+    calls = 0
+    orig = env.method(:reset!)
+    env.define_singleton_method(:reset!) { calls += 1
+      orig.call }
+    Shiva.step
+    Shiva.step
+    assert_equal 0, calls
   end
 end

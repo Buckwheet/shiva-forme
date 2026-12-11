@@ -1,3 +1,5 @@
+require_relative "util/intent"
+
 module Shiva
   class Environment
     All = []
@@ -159,6 +161,21 @@ module Shiva
       Shiva::Actions.available_actions(@actions, self.foe)
     end
 
+    def intent_foe(action)
+      return nil unless self.step_mode && Shiva::Intent.fresh?
+      live = self.foes.reject { |f| f.respond_to?(:dead?) && f.dead? }.reject { |f| f.respond_to?(:gone?) && f.gone? }
+      role = action.is_a?(Symbol) ? nil : action.class.role
+      if role == :disabler
+        pid = Shiva::Intent.priority_id
+        return nil if pid.nil?
+        return live.find {|f| f.id.to_s == pid.to_s }
+      else
+        ids = Shiva::Intent.disabled_ids
+        return nil if ids.empty?
+        return live.find {|f| ids.any? {|id| id.to_s == f.id.to_s }}
+      end
+    end
+
     def best_action
       actions = @actions
       if self.step_mode
@@ -166,6 +183,10 @@ module Shiva
       end
       current_foe = self.foe
       proposed_action = Shiva::Actions.best_action(actions, current_foe)
+      if self.step_mode
+        alt = self.intent_foe(proposed_action)
+        current_foe = alt if alt
+      end
       Log.out(proposed_action.is_a?(Symbol) ? proposed_action : proposed_action.to_sym,
         label: %i(proposed action)) unless proposed_action == @action_history.last
       @action_history << proposed_action

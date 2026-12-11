@@ -17,6 +17,7 @@ module Shiva
 
   def self.files
     Dir[File.join(self.root, "**", "*.rb")]
+      .reject {|f| f.include?("/test/") || f.include?("/tools/") || f.include?("/docs/")}
       .sort {|f| f.include?("environments") ? -1 : 1} + self.highest_priority_files
   end
 
@@ -26,6 +27,19 @@ module Shiva
       load(asset) 
     }
     Log.out "loaded %s files" % files.size
+  end
+
+  def self.load_for_step
+    return if $shiva_step_loaded
+    start = Time.now
+    Shiva.load_all_modules
+    Shiva::Armor.init
+    env = Shiva::Environment.find(:buckhunter)
+    env.reset! if env
+    ms = ((Time.now - start) * 1000).to_i
+    $shiva_step_loaded = true
+    $shiva_load_ms = ms
+    Log.out "shiva loaded in %d ms" % ms
   end
 
   def self.actions
@@ -48,26 +62,25 @@ module Shiva
   end
 
   def self.step
-    unless $shiva_step_loaded
-      Shiva.load_all_modules
-      $shiva_step_loaded = true
-    end
+    Shiva.load_for_step
+    start = Time.now
     return if $bigshot_should_rest
     env = Shiva::Environment.find(:buckhunter)
     return if env.nil?
-    foes = GameObj.targets.select {|f|
+    foes = GameObj.targets.select { |f|
       !(f.respond_to?(:dead?) && f.dead?) && !(f.respond_to?(:gone?) && f.gone?)
     }
     return if foes.empty?
+    env.reset! if env.actions.nil? || env.actions.empty?
     env.step_mode = true
     decision = Main.new(env).make_decision
     begin
-      available = env.available_actions.reject {|a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
+      available = env.available_actions.reject { |a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
       chosen = decision.to_sym rescue nil
       foe = env.foe rescue nil
-      chosen_action = available.find {|a| a.to_sym == chosen } rescue nil
-      priority_of = -> (a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
-      skipped = available.reject {|a| a.to_sym == chosen }.first(3).map {|a|
+      chosen_action = available.find { |a| a.to_sym == chosen } rescue nil
+      priority_of = ->(a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
+      skipped = available.reject { |a| a.to_sym == chosen }.first(3).map { |a|
         { action: a.to_sym, priority: priority_of.(a) }
       }
       Shiva::StepLog.write({
@@ -78,9 +91,11 @@ module Shiva
         stamina: (Char.stamina rescue nil),
         mana: (Char.mana rescue nil),
         priority: (chosen_action ? priority_of.(chosen_action) : nil),
-        skipped: skipped
+        skipped: skipped,
+        step_ms: ((Time.now - start) * 1000).to_i
       })
-    rescue nil
+    rescue StandardError
+      nil
     end
   end
 
@@ -341,19 +356,17 @@ module Shiva
   end
 
   def self.init
+    if Opts["load"] then Shiva.load_for_step; exit; end
+    if Opts["step"] then Shiva.load_for_step; return Shiva.step; end
     Shiva.load_all_modules
     Shiva::Armor.init
     Shiva::BriarWeapon.install_hooks if defined?(Shiva::BriarWeapon)
     Script.run("eboost") if Script.exists?("eboost") && !defined?(::EBoost)
     Script.start("effect-watcher") unless Script.running?("effect-watcher")
-    if Opts["step"]
-      Shiva.step
-    elsif Opts["simulate"]
+    if Opts["simulate"]
       Shiva.simulate
     elsif Opts["env"]
       Shiva.run Opts["env"]
-    elsif Opts["load"]
-      exit
     elsif Opts["environs"]
       Log.out "environs: %s" % self.available_environments.map(&:name).join(", ")
     elsif Opts["detect"]

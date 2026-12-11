@@ -59,12 +59,31 @@ class CManStub
     return @values[name] if args.empty?
     @values[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def reset!
     @values.clear
   end
 end
 CMan = CManStub.new
+
+class ShieldStub
+  def initialize
+    @values = Hash.new(0)
+  end
+  def method_missing(name, *args)
+    if name.to_s.end_with?("=")
+      @values[name.to_s.chomp("=").to_sym] = args[0]
+      return args[0]
+    end
+    return @values[name] if args.empty?
+    @values[name] = args[0]
+  end
+  def respond_to_missing?(_name, _include_private = false); true; end
+  def reset!
+    @values.clear
+  end
+end
+Shield = ShieldStub.new
 
 class WeaponStub
   def initialize
@@ -78,7 +97,7 @@ class WeaponStub
     return @values[name] if args.empty?
     @values[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def reset!
     @values.clear
   end
@@ -93,7 +112,7 @@ class TacticStub
     return @flags[name] if args.empty?
     @flags[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def set(name, value)
     @flags[name] = value
   end
@@ -117,10 +136,11 @@ Group = GroupStub.new
 
 module Char
   class << self
-    attr_accessor :stamina, :prof
+    attr_accessor :stamina, :prof, :mana
     def reset!
       @stamina = 100
       @prof = "Warrior"
+      @mana = 100
     end
   end
 end
@@ -154,6 +174,7 @@ $checkrt = 0
 $hidden = false
 $muckled = false
 $stunned = false
+$checkstance = nil
 
 def checkstamina; $checkstamina; end
 def checkrt; $checkrt; end
@@ -162,10 +183,26 @@ def muckled?; $muckled; end
 def stunned?; $stunned; end
 def group_empty?; Group.empty?; end
 def checkstamina=(v); $checkstamina = v; end
+def checkstance; $checkstance; end
+def checkstance=(v); $checkstance = v; end
 
-def fput(*_args); end
+$get_lines = nil
+$fput_calls = []
+$put_calls = []
+
+def fput(*args); $fput_calls << args; end
+def put(*args); $put_calls << args; end
+def clear; end
+def get?(*_args)
+  return nil if $get_lines.nil?
+  $get_lines.empty? ? nil : $get_lines.shift
+end
 def waitrt?; end
+def percentmana; $percentmana; end
+def waitcastrt?; end
+def checkprep; $checkprep; end
 def dothistimeout(*_args); nil; end
+def multifput(*args); ($multifput_calls ||= []) << args; end
 def wait_until(*); end
 def wait_while(*); end
 
@@ -195,6 +232,7 @@ module TestStubHelpers
     Effects::Cooldowns.active = Set.new
     Spell.reset!
     CMan.reset!
+    Shield.reset!
     Weapon.reset!
     Tactic.reset!
     Group.reset!
@@ -205,7 +243,14 @@ module TestStubHelpers
     $hidden = false
     $muckled = false
     $stunned = false
+    $checkstance = nil
     $rand_value = 0.5
+    $get_lines = nil
+    $fput_calls = []
+    $put_calls = []
+    $multifput_calls = []
+    $checkprep = "None"
+    $percentmana = 70
   end
 end
 

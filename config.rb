@@ -19,6 +19,47 @@ module Shiva
         drop: [],
       }
 
+      WarriorConfig = {
+        enabled: false,
+        weapon_mode: :katar,
+        enable_fury: true,
+        enable_bearhug: false,
+        enable_holler: false,
+        enable_disarm: true,
+        enable_berserk_break: true,
+        use_shield_trample: false,
+        use_shield_bash: false,
+        use_shield_throw: false,
+        reserve_floor: 25,
+        high_budget_buffer: 45,
+        emergency_floor: 5,
+        aoe_min_upright: 2,
+        bellow_all_min_upright: 2,
+        safe_attack_stance: "offensive",
+        high_danger_attack_stance: "advance",
+        idle_stance: "guarded",
+        high_danger_idle_stance: "defensive",
+        pulse_seconds: 60,
+        dry_run: false,
+        reaction_prompt: nil,
+      }
+
+      PaladinConfig = {
+        enabled: false,
+        weapon_noun: "hammer",
+        mode: "hybrid",
+        attack_stance: "offensive",
+        defend_stance: "defensive",
+        max_cycle: 5,
+        min_stam: 60,
+        maneuver_stam: 75,
+        min_mana: 50,
+        rejuv_stam: 100,
+        trample: false,
+        excoriate: false,
+        reset_mode: "raise",
+      }
+
       Weapons = {
         ranged: nil,
         main: nil,
@@ -66,7 +107,9 @@ module Shiva
         exp:       Experience,
         loot:      Loot,
         bounty:    BountyConfig,
-        environs: EnvironsConfig
+        environs: EnvironsConfig,
+        paladin: PaladinConfig,
+        warrior: WarriorConfig,
       }
     end
 
@@ -126,6 +169,14 @@ module Shiva
 
     def self.get(path)
       path.to_s.split(".").reduce(@config) {|acc, k| acc[k.to_sym] }
+    end
+
+    def self.paladin
+      @config[:paladin] || {}
+    end
+
+    def self.warrior
+      @config[:warrior] || {}
     end
 
     def self.bounty_boost()
