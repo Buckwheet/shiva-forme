@@ -35,6 +35,11 @@ module Shiva
 end
 
 class LoadOnceTest < Minitest::Test
+  def setup
+    $shiva_step_loaded = nil
+    $shiva_load_ms = nil
+  end
+
   def teardown
     $shiva_step_loaded = nil
     $shiva_load_ms = nil
