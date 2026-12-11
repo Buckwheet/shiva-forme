@@ -11,15 +11,6 @@ module LogStub
 end
 Log = LogStub
 
-def waitcastrt?; end
-def multifput(*args); $multifput_calls << args; end
-def percentmana; $percentmana; end
-def checkprep; $checkprep; end
-def dothistimeout(*args)
-  $dothistimeout_calls << args
-  $dothistimeout_return
-end
-
 load File.expand_path("../actions/combat/sonic-disruption.rb", __dir__)
 
 class TestSonicClosed < Minitest::Test
@@ -29,10 +20,6 @@ class TestSonicClosed < Minitest::Test
     reset_lich_stubs
     $xml_room_id = 42
     $percentmana = 70
-    $checkprep = "None"
-    $dothistimeout_calls = []
-    $dothistimeout_return = nil
-    $multifput_calls = []
     $shiva_sonic_min_mana = nil
     Spell[1030].known = true
   end
@@ -75,10 +62,14 @@ class TestSonicClosed < Minitest::Test
   end
 
   def test_single_foe_casts_closed_form
-    $dothistimeout_return = "You weave another verse into your harmony"
+    calls = []
     action = Shiva::SonicDisruption.new(env(foes: [foe(id: 7)]))
+    action.define_singleton_method(:dothistimeout) do |*args|
+      calls << args
+      "You weave another verse into your harmony"
+    end
     action.apply(foe(id: 7))
-    assert($dothistimeout_calls.any? { |c| c.first.to_s.include?("incant 1030 closed #7") })
+    assert(calls.any? { |c| c.first.to_s.include?("incant 1030 closed #7") })
   end
 
   def test_two_foes_cast_open_in_normal_mode

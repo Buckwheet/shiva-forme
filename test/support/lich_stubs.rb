@@ -179,7 +179,11 @@ def get?(*_args)
   $get_lines.empty? ? nil : $get_lines.shift
 end
 def waitrt?; end
+def percentmana; $percentmana; end
+def waitcastrt?; end
+def checkprep; $checkprep; end
 def dothistimeout(*_args); nil; end
+def multifput(*args); ($multifput_calls ||= []) << args; end
 def wait_until(*); end
 def wait_while(*); end
 
@@ -224,6 +228,9 @@ module TestStubHelpers
     $get_lines = nil
     $fput_calls = []
     $put_calls = []
+    $multifput_calls = []
+    $checkprep = "None"
+    $percentmana = 70
   end
 end
 
