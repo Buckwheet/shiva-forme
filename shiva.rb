@@ -47,6 +47,22 @@ module Shiva
     }
   end
 
+  def self.step
+    unless $shiva_step_loaded
+      Shiva.load_all_modules
+      $shiva_step_loaded = true
+    end
+    return if $bigshot_should_rest
+    env = Shiva::Environment.find(:buckhunter)
+    return if env.nil?
+    foes = GameObj.targets.select {|f|
+      !(f.respond_to?(:dead?) && f.dead?) && !(f.respond_to?(:gone?) && f.gone?)
+    }
+    return if foes.empty?
+    env.step_mode = true
+    Main.new(env).make_decision
+  end
+
   def self.run_once(env_name)
     controller = Shiva::Controller.new()
     controller.set_env(env_name)
@@ -309,7 +325,9 @@ module Shiva
     Shiva::BriarWeapon.install_hooks if defined?(Shiva::BriarWeapon)
     Script.run("eboost") if Script.exists?("eboost") && !defined?(::EBoost)
     Script.start("effect-watcher") unless Script.running?("effect-watcher")
-    if Opts["simulate"]
+    if Opts["step"]
+      Shiva.step
+    elsif Opts["simulate"]
       Shiva.simulate
     elsif Opts["env"]
       Shiva.run Opts["env"]

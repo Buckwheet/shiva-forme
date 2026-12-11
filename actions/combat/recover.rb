@@ -1,5 +1,9 @@
 module Shiva
   class Recover < Action
+    def self.step_unsafe?
+      true
+    end
+
     def priority
       100
     end

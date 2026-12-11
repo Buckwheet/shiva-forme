@@ -1,5 +1,9 @@
 module Shiva
   class Organ < Action
+    def self.step_unsafe?
+      true
+    end
+
     # With a creaking sound that echoes through the area, the air bladders of the pipe organ finish filling.  The organ can be played once more.
     DownstreamHook.add("shiva/organ", -> line {
       if line.eql?(%[With a creaking sound that echoes through the area, the air bladders of the pipe organ finish filling.  The organ can be played once more.])

@@ -1,5 +1,9 @@
 module Shiva
   class Dread < Action
+    def self.step_unsafe?
+      true
+    end
+
     def priority
       Priority.get(:high)
     end
