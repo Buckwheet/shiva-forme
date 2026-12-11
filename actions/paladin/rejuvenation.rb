@@ -4,7 +4,7 @@ module Shiva
       10
     end
 
-    def available?(foe)
+    def available?(_foe)
       return false unless Shiva::Paladin.enabled?
       cfg = Shiva::Paladin.config
       return false unless Char.stamina <= cfg[:rejuv_stam]
@@ -14,7 +14,7 @@ module Shiva
       Shiva::Paladin.ready?("Rejuvenation", :last_rejuv, Shiva::Paladin::REJUV_CD)
     end
 
-    def apply(foe)
+    def apply(_foe)
       waitrt?
       stance = Shiva::Paladin.config[:defend_stance]
       unless stance.nil? || stance.empty? || stance == "none" || checkstance.to_s.downcase == stance

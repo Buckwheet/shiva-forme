@@ -180,8 +180,6 @@ class TestWarrior < Minitest::Test
   end
 
   def test_reaction_flag_expires_after_five_seconds
-    foe = foe("Human")
-    env = FakeEnv.new(name: :main, foes: [foe])
     enable_pack
     Shiva::Warrior.handle_line("You could use this opportunity to Riposte!")
     assert Shiva::Warrior.reaction_ready?
@@ -205,34 +203,34 @@ class TestWarrior < Minitest::Test
     Char.stamina = 100
 
     Shiva::WarriorRiposte.new(env).apply(foe)
-    assert $fput_calls.flatten.any? { |c| c.include?("riposte #42") }
+    assert($fput_calls.flatten.any? { |c| c.include?("riposte #42") })
 
     enable_pack(weapon_mode: :thw)
     Shiva::WarriorOverpower.new(env).apply(foe)
-    assert $fput_calls.flatten.any? { |c| c.include?("overpower #42") }
+    assert($fput_calls.flatten.any? { |c| c.include?("overpower #42") })
 
     Shiva::WarriorReverseStrike.new(env).apply(foe)
-    assert $fput_calls.flatten.any? { |c| c.include?("reversestrike #42") }
+    assert($fput_calls.flatten.any? { |c| c.include?("reversestrike #42") })
 
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorDisarm.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("disarm #42") }
+    assert($put_calls.flatten.any? { |c| c.include?("disarm #42") })
 
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorFury.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("fury #42") }
+    assert($put_calls.flatten.any? { |c| c.include?("fury #42") })
 
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorShieldTrample.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("trample #42") }
+    assert($put_calls.flatten.any? { |c| c.include?("trample #42") })
 
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorBellowSingle.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("bellow #42") }
+    assert($put_calls.flatten.any? { |c| c.include?("bellow #42") })
 
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorGrowl.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("growl #42") }
+    assert($put_calls.flatten.any? { |c| c.include?("growl #42") })
   end
 
   def test_overexertion_line_makes_stamina_moves_unavailable
@@ -254,7 +252,7 @@ class TestWarrior < Minitest::Test
     Shiva::WarriorBellowSingle.new(env).apply(foe)
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorGrowl.new(env).apply(foe)
-    refute $put_calls.flatten.any? { |c| c.include?("stance") }
+    refute($put_calls.flatten.any? { |c| c.include?("stance") })
   end
 
   def test_fury_enters_and_restores_stance
@@ -263,8 +261,8 @@ class TestWarrior < Minitest::Test
     Char.stamina = 100
     $get_lines = ["Roundtime: 1"]
     Shiva::WarriorFury.new(env).apply(foe)
-    assert $put_calls.flatten.any? { |c| c.include?("stance offensive") }
-    assert $put_calls.flatten.any? { |c| c.include?("stance guarded") }
+    assert($put_calls.flatten.any? { |c| c.include?("stance offensive") })
+    assert($put_calls.flatten.any? { |c| c.include?("stance guarded") })
   end
 
   def test_reactions_unavailable_when_flag_not_set

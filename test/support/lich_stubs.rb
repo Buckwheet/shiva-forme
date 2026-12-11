@@ -59,7 +59,7 @@ class CManStub
     return @values[name] if args.empty?
     @values[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def reset!
     @values.clear
   end
@@ -78,7 +78,7 @@ class ShieldStub
     return @values[name] if args.empty?
     @values[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def reset!
     @values.clear
   end
@@ -97,7 +97,7 @@ class WeaponStub
     return @values[name] if args.empty?
     @values[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def reset!
     @values.clear
   end
@@ -112,7 +112,7 @@ class TacticStub
     return @flags[name] if args.empty?
     @flags[name] = args[0]
   end
-  def respond_to_missing?(name, include_private = false); true; end
+  def respond_to_missing?(_name, _include_private = false); true; end
   def set(name, value)
     @flags[name] = value
   end

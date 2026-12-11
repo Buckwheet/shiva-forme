@@ -4,7 +4,7 @@ module Shiva
       40
     end
 
-    def available?(foe)
+    def available?(_foe)
       return false unless Shiva::Paladin.enabled?
       state = Shiva::Paladin.state
       if state[:active]
@@ -14,7 +14,7 @@ module Shiva
       end
     end
 
-    def apply(foe)
+    def apply(_foe)
       state = Shiva::Paladin.state
       if state[:active] && state[:swings] >= Shiva::Paladin.config[:max_cycle]
         Shiva::Paladin.reset_if_capped

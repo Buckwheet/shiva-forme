@@ -85,7 +85,7 @@ class TestPaladin < Minitest::Test
     $checkstamina = 100
     Char.mana = 100
     actions = all_actions(env)
-    assert actions.all? { |a| a.available?(foe) }
+    assert(actions.all? { |a| a.available?(foe) })
     assert actions.map(&:priority) == [10, 20, 30, 40, 50, 60, 70, 80, 90]
   end
 
