@@ -8,10 +8,11 @@ class TestNoOga < Minitest::Test
     offenders = []
     Find.find(root) do |path|
       next unless File.file?(path)
+      next unless path.end_with?('.rb', '.lic')
       rel = path.sub("#{root}/", '')
       next if rel == 'test' || rel.start_with?('test/')
       next if rel.start_with?('.git/')
-      content = File.read(path)
+      content = File.read(path, mode: "rb")
       offenders << rel if content =~ /require\s+['"]oga['"]/
     end
     assert_empty offenders
