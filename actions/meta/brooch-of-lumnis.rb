@@ -15,7 +15,7 @@ module Shiva
 
     module Outcomes
       Ok  = %r[Within seconds, you feel Lumnis' Vigor course through your veins.]
-      Err = %r[The quintuple orb brooch ebbs weakly, but nothing further happens.]
+      Err = %r[The quintuple orb brooch ebbs weakly, but nothing further happens.|your fingertips begin to tingle, but the feeling quickly fades]
       All = Regexp.union(Ok, Err)
     end
 
@@ -53,7 +53,8 @@ module Shiva
       return if percentmind < 100
       Axp.apply {
         waitrt?
-        case dothistimeout("rub #%s" % self.brooch.id, 5, Outcomes::All)
+        result = dothistimeout("rub #%s" % self.brooch.id, 5, Outcomes::All)
+        case result
         when Outcomes::Ok
           :ok
         when Outcomes::Err
@@ -61,6 +62,8 @@ module Shiva
           @@used = self.day
           return $shiva_graceful_exit=true if Script.current.vars.include?("--brooch")
           Script.start("lte")
+        when nil
+          @@used = self.day
         end
       }
     end
