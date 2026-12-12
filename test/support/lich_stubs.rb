@@ -201,7 +201,7 @@ def waitrt?; end
 def percentmana; $percentmana; end
 def waitcastrt?; end
 def checkprep; $checkprep; end
-def dothistimeout(*_args); nil; end
+def dothistimeout(*_args); $dothistimeout_result; end
 def multifput(*args); ($multifput_calls ||= []) << args; end
 def wait_until(*); end
 def wait_while(*); end
@@ -249,6 +249,7 @@ module TestStubHelpers
     $fput_calls = []
     $put_calls = []
     $multifput_calls = []
+    $dothistimeout_result = nil
     $checkprep = "None"
     $percentmana = 70
   end

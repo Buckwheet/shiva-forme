@@ -1,10 +1,16 @@
 require_relative "support/loader"
+require_relative "../util/gemstones"
 
 class TestEbidiMoves < Minitest::Test
   include TestStubHelpers
 
   def setup
     reset_lich_stubs
+    Shiva::Gemstones.reset!
+  end
+
+  def geospite_state
+    Shiva::Gemstones.load!(["Gemstone 1: a jewel (equipped)", "    * Geomancer's Spite (Rank 1 of 5)"])
   end
 
   def foe(id: 1, status: [])
@@ -79,42 +85,42 @@ class TestEbidiMoves < Minitest::Test
 
   # Geospite
   def test_geospite_available_with_two_live_foes
+    geospite_state
     action = Shiva::Geospite.new(FakeEnv.new(foes: [foe(id: 1), foe(id: 2)]))
     assert action.available?
   end
 
   def test_geospite_unavailable_with_dead_or_gone_foes
+    geospite_state
     foes = [foe(id: 1, status: ["dead"]), foe(id: 2, status: ["gone"])]
     refute Shiva::Geospite.new(FakeEnv.new(foes: foes)).available?
   end
 
-  def test_geospite_unavailable_after_recent_use_or_failure
+  def test_geospite_unavailable_after_recent_use
+    geospite_state
+    $dothistimeout_result = "Roundtime"
+    $dothistimeout_return = "Roundtime"
     action = Shiva::Geospite.new(FakeEnv.new(foes: [foe(id: 1), foe(id: 2)]))
-    action.instance_variable_set(:@last_used, Time.now)
-    refute action.available?
-    action.instance_variable_set(:@last_used, Time.at(0))
-    action.instance_variable_set(:@last_failure, Time.now)
+    action.apply
     refute action.available?
   end
 
   def test_geospite_apply_records_time_and_failure
+    geospite_state
+    $dothistimeout_result = "That property isn't ready yet."
+    $dothistimeout_return = "That property isn't ready yet."
     action = Shiva::Geospite.new(FakeEnv.new(foes: [foe(id: 1), foe(id: 2)]))
-    captured = []
-    action.define_singleton_method(:dothistimeout) do |cmd, *_rest|
-      captured << cmd
-      "That property isn't ready yet."
-    end
-    action.apply
-    assert_equal ["gemstone activate geospite"], captured
-    refute action.available?
+    assert_equal :cooldown, action.apply
+    refute Shiva::Gemstones.last_use("geospite")
   end
 
   def test_geospite_apply_success_records_only_use
+    geospite_state
+    $dothistimeout_result = "Roundtime"
+    $dothistimeout_return = "Roundtime"
     action = Shiva::Geospite.new(FakeEnv.new(foes: [foe(id: 1), foe(id: 2)]))
-    action.define_singleton_method(:dothistimeout) {|*_args| nil }
-    action.apply
+    assert_equal :ok, action.apply
     refute action.available?
-    # used within 60 s, but not failed
-    refute action.instance_variable_get(:@last_failure) > Time.now - 60
+    refute Shiva::Gemstones.unusable?("geospite")
   end
 end

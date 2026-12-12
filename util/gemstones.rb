@@ -5,6 +5,9 @@ module Shiva
 
     @state = nil
     @unusable = Set.new unless defined?(@unusable)
+    @last_use = {} unless defined?(@last_use)
+    @system_unusable = false unless defined?(@system_unusable)
+    @refresh_attempted = false unless defined?(@refresh_attempted)
 
     class << self
       def parse(lines)
@@ -45,6 +48,9 @@ module Shiva
       def reset!
         @state = nil
         @unusable = Set.new
+        @last_use = {}
+        @system_unusable = false
+        @refresh_attempted = false
       end
 
       def state
@@ -119,6 +125,11 @@ module Shiva
       end
 
       def equipped?(name_or_mnemonic)
+        if @state.nil? && !@refresh_attempted
+          @refresh_attempted = true
+          refresh!
+        end
+        return false if @system_unusable
         return false unless @state && @state[:unlocked]
         key = name_or_mnemonic.to_s.downcase
         resolved = (MNEMONICS[key] || name_for(key) || key).to_s.downcase
@@ -143,6 +154,28 @@ module Shiva
         load!(lines) if lines
       rescue StandardError
         nil
+      end
+
+      def last_use(mnemonic)
+        @last_use[mnemonic.to_s.downcase]
+      end
+
+      def activate(mnemonic)
+        key = mnemonic.to_s.downcase
+        result = dothistimeout(
+          "gemstone activate #{key}", 3,
+          /You don't have that property equipped|is not an activated property|not yet unlocked Gemstones|isn't ready yet|Roundtime|Cast Roundtime/
+        )
+        if result.to_s =~ /Roundtime/
+          @last_use[key] = Time.now
+          return :ok
+        end
+        cls = classify_reply(result)
+        if %i[not_equipped not_activated locked].include?(cls)
+          mark_unusable(key)
+          @system_unusable = true if cls == :locked
+        end
+        cls
       end
 
       def mark_unusable(name)

@@ -17,4 +17,6 @@ ROOT = File.expand_path("../..", __dir__)
   actions/combat/shield-strike.rb
   actions/meta/warcry-shout.rb
   actions/meta/geospite.rb
+  actions/meta/unearthly-chains.rb
+  actions/meta/evanescent-possession.rb
 ].each {|f| load File.join(ROOT, f) }
