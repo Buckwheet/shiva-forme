@@ -1,0 +1,43 @@
+# Real game output (2026-11/12 logs). Commands are shown with a leading ">".
+## Alzaes (gemstones not unlocked)
+>gemstone list
+You have not yet unlocked Gemstones.
+## Bopkin full list
+>gem list all
+Gemstone 1: a square emerald jewel (lesser binding)
+    * Journey's Beginning
+Gemstone 2: an octagonal hematite jewel (equipped) (lesser binding)
+    * Storm of Rage (Rank 1 of 5)
+    * Hinterwilds: Warden of the Damned (Rank 1 of 5)
+Gemstone 3: a brilliant-cut sapphire jewel (lesser binding)
+    * Elementalist's Gift (Rank 1 of 5)
+Gemstone 4: a rough-edged carmine jewel (equipped)
+    * Taste of Brutality (Rank 1 of 5)
+Gemstone 5: a jagged azulene jewel (lesser binding)
+    * Iron Resolve (Rank 1 of 5)
+    * Innate Focus (Rank 1 of 5)
+Gemstone 6: an ovate deep green jewel (lesser binding)
+    * Moonsedge: Organ Enthusiast (Rank 1 of 5)
+    * Elemental Resonance
+See GEM SLOTS ALL to view your equipped Gemstones.
+## Avrian full list
+>gem list all
+Gemstone 1: a knapped snow white jewel (lesser binding)
+    * Journey's Beginning
+Gemstone 2: a sinuous sepia jewel (equipped) (lesser binding)
+    * Charl's Dominion: Trident of the Sunderer (Rank 1 of 3)
+    * Spirit Wellspring (Rank 1 of 3)
+    * Stolen Power (Rank 1 of 3)
+See GEM SLOTS ALL to view your equipped Gemstones.
+## gem info
+>gem info tastebrutality
+Property:    Taste of Brutality
+Mnemonic:    tastebrutality
+Description: Your attacks gain 3/4/4/4/5% Damage Factor and attacks against you gain 3/4/4/4/5% Damage Factor.
+Rarity:      Common
+  * Tiered (5)
+## Activation failures
+>gemstone activate geospite
+You don't have that property equipped.
+>gemstone activate reckless
+'Reckless Precision' is not an activated property.
