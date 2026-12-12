@@ -1,0 +1,110 @@
+# name|mnemonic|rarity|type|cooldown|tiered|combat
+# Source: https://gswiki.play.net/Gemstone_property_list (fetched 2026-12-12). combat: O offense, D disable, F defense, H heal, U utility
+Arcane Intensity|arcaneintensity|common|passive||Y|O
+Binding Shot|bindingshot|common|passive||N|D
+Blood Artist|bloodartist|common|passive||Y|O
+Blood Prism|bloodprism|common|passive||Y|H
+Boatswain's Savvy|boatswain|common|passive||Y|U
+Bold Brawler|boldbrawler|common|passive||Y|O
+Burning Blood|burningblood|common|passive||Y|O
+Cannoneer's Savvy|cannoneer|common|passive||Y|U
+Channeler's Edge|channeledge|common|passive||Y|O
+Consummate Professional|consummate|common|passive||Y|U
+Cutting Corners|cuttingcorners|common|passive||Y|U
+Drunken Mastery|drunkenmastery|common|triggered|30m|Y|O
+Elemental Resonance|elemresonance|common|passive||N|O
+Elementalist's Gift|elementalistsgift|common|passive||Y|F
+Ephemera's Extension|ephemera|common|passive||Y|U
+Ether Flux|etherflux|common|passive|20s|N|D
+Flare Resonance|flareresonance|common|passive||Y|O
+Focused Storm|focstorm|common|passive||Y|O
+Force of Will|forceofwill|common|activated|24h/18h/12h/6h/1h|Y|F
+Geomancer's Spite|geospite|common|activated|3m|N|D
+Grand Theft Kobold|gtk|common|passive||Y|U
+Heart Ward|heartward|common|passive|5m/4m/3m/2m/1m|Y|F
+Iron Resolve|ironresolve|common|passive|30s|Y|F
+Journey's Beginning|journeybegin|common|passive||N|U
+Journeyman Defender|jdefender|common|passive||Y|F
+Journeyman Tactician|journeytactic|common|passive||Y|O
+Mana Prism|manaprism|common|passive||Y|U
+Metamorphic Shield|metamorphicshield|common|passive||Y|F
+Mephitic Brume|mephiticbrume|common|passive||Y|D
+Mystic Magnification|mysticmagnify|common|passive||N|U
+Navigator's Savvy|navigator|common|passive||Y|U
+Opportunistic Sadism|opporsadism|common|passive||Y|O
+Poison Ivy|poisonivy|common|passive||Y|O
+Reflective Ward|reflectiveward|common|passive||Y|F
+Rock Hound|rockhound|common|passive||Y|U
+Seraphic Veil|seraphicveil|common|passive||Y|F
+Slayer's Fortitude|slayerfort|common|passive||Y|F
+Spirit Flow|spiritflow|common|activated|15m/12m/9m/6m/3m|Y|U
+Stamina Prism|stamprism|common|passive||Y|U
+Storm of Rage|stormofrage|common|passive||Y|O
+Strong Back|strongback|common|passive||Y|U
+Subtle Ward|subtleward|common|passive|5m|N|F
+Tactical Canny|tacticalcanny|common|triggered|5m|N|F
+Taste of Brutality|tastebrutality|common|passive||Y|O
+Twist the Knife|twisttheknife|common|passive||Y|O
+Charl's Dominion: Breath of the Nymph|breathnymph|regional|passive|30s|Y|F
+Charl's Dominion: Perfect Conduction|perfectconduct|regional|passive|120s|N|F
+Charl's Dominion: Trident of the Sunderer|tridentsunderer|regional|passive|30s|Y|O
+Grimswarm: Shroud Soother|shroudsoothe|regional|passive||Y|U
+Hinterwilds: Indigestible|hwindigestible|regional|passive||N|F
+Hinterwilds: Light of the Disir|hwlightdisir|regional|passive||Y|O
+Hinterwilds: Warden of the Damned|hinterwarden|regional|passive||Y|D
+Moonsedge: Gift of Enlightenment|megiftenlighten|regional|passive||Y|U
+Moonsedge: Organ Enthusiast|moonsorgan|regional|passive||Y|O
+The Hinterwilds: Gift of Enlightenment|hwgiftenlighten|regional|passive||Y|U
+The Hive: Arrhythmic Gait|hivegait|regional|passive||N|O
+The Hive: Astral Spark|hiveastral|regional|passive||Y|O
+The Hive: Gift of Enlightenment|hivegiftenlight|regional|passive||Y|U
+The Rift: Gift of the God-King|riftgift|regional|passive|15m|Y|O
+Advanced Spell Shielding|advspellshield|rare|passive||Y|F
+Anointed Defender|anointed|rare|passive||Y|F
+Arcane Opus|arcaneopus|rare|activated|60s/45s/30s|Y|O
+Bandit Bait|banditbait|rare|passive||Y|U
+Blood Boil|bloodboil|rare|activated|1m|N|O
+Blood Siphon|bloodsiphon|rare|activated|5m|Y|O
+Blood Wellspring|bloodwell|rare|activated|60m/30m/10m|Y|H
+Chameleon Shroud|chamshroud|rare|passive||Y|F
+Channeler's Epiphany|chanepiphany|rare|passive||Y|O
+Defensive Duelist|defenduel|rare|passive||Y|F
+Evanescent Possession|epossess|rare|activated|5m|N|D
+Gigas Skin|gigasskin|rare|passive||Y|F
+Grace of the Battlecaster|battlegrace|rare|passive||Y|U
+Greater Arcane Intensity|greaterintensity|rare|passive||Y|O
+Hunter's Afterimage|hunterafter|rare|passive||Y|O
+Innate Focus|innatefocus|rare|passive||Y|U
+Lost Arcanum|lostarcanum|rare|passive||N|U
+Mana Wellspring|manawell|rare|activated|60m/30m/15m|Y|U
+Martial Impulse|martialimpulse|rare|passive||Y|O
+Master Tactician|mastertactic|rare|passive||Y|O
+Mana Shield|manashield|rare|hybrid|3m|N|F
+Relentless|relentless|rare|passive||Y|O
+Relentless Warder|relwarder|rare|passive||Y|O
+Ripe Melon|ripemelon|rare|passive||Y|O
+Serendipitous Hex|serenhex|rare|passive||Y|D
+Spirit Wellspring|spiritwell|rare|activated|60m/40m/20m|Y|U
+Stamina Wellspring|stamwell|rare|activated|60m/30m/15m|Y|U
+Sureshot|sureshot|rare|passive||Y|O
+Terror's Tribute|terrortribute|rare|passive|5m/3m/1m|Y|D
+Tethered Strike|tetheredstrike|rare|passive||Y|O
+Thirst for Brutality|thirstbrutality|rare|passive||Y|O
+Arcane Aegis|arcaneaegis|legendary|hybrid|3m|N|F
+Arcanist's Ascendancy|arcascend|legendary|activated|3m|N|O
+Arcanist's Blade|arcblade|legendary|activated||Y|O
+Arcanist's Will|arcwill|legendary|activated||Y|O
+Charged Presence|charged|legendary|passive|3m|N|O
+Chronomage Collusion|chronocollusion|legendary|passive||Y|F
+Forbidden Arcanum|forbiddenarcanum|legendary|passive||N|U
+Imaera's Balm|imaerabalm|legendary|activated||Y|H
+Mirror Image|mirrorimage|legendary|passive||Y|O
+Mystic Impulse|mysticimpulse|legendary|passive||Y|O
+One Shot, One Kill|oneshot|legendary|passive||Y|O
+Pixie's Mischief|pixiemischief|legendary|passive||Y|D
+Reckless Precision|reckless|legendary|passive||Y|O
+Spellblade's Fury|spellblade|legendary|passive||Y|O
+Stolen Power|stolenpower|legendary|passive||Y|O
+True Shot|trueshot|legendary|passive||Y|O
+Unearthly Chains|unearthchains|legendary|activated|3m/2m/1m|N|D
+Witchhunter's Ascendancy|witchhunt|legendary|activated|3m|N|O

@@ -61,14 +61,67 @@ module Shiva
                      .flat_map { |g| g[:properties].map { |p| p[:name] } }
       end
 
+      def table
+        @table ||= begin
+          path = File.join(File.expand_path("..", __dir__), "data", "gemstones.psv")
+          File.readlines(path).map { |l| l.strip }.reject { |l| l.empty? || l.start_with?("#") }.map do |line|
+            name, mnemonic, rarity, type, cooldown, tiered, combat = line.split("|", -1)
+            {
+              name: name,
+              mnemonic: mnemonic,
+              rarity: rarity,
+              type: type,
+              cooldown: cooldown.to_s,
+              tiered: tiered.to_s.strip.upcase == "Y",
+              combat: combat.to_s
+            }
+          end
+        end
+      end
+
+      def info(name_or_mnemonic)
+        key = name_or_mnemonic.to_s.downcase
+        table.find { |g| g[:name].downcase == key || g[:mnemonic].downcase == key }
+      end
+
+      def activated?(x)
+        entry = info(x)
+        entry && %w[activated hybrid].include?(entry[:type].to_s.downcase) ? true : false
+      end
+
+      def cooldown_seconds(x, rank = nil)
+        entry = info(x)
+        return nil unless entry
+        raw = entry[:cooldown].to_s.strip
+        return nil if raw.empty?
+        parts = raw.split("/")
+        idx = rank.nil? ? 0 : [[rank.to_i - 1, 0].max, parts.length - 1].min
+        parse_cooldown(parts[idx])
+      end
+
+      def parse_cooldown(str)
+        s = str.to_s.strip
+        return nil if s.empty?
+        m = s.match(/^(\d+)([smhd])$/i)
+        return nil unless m
+        n = m[1].to_i
+        case m[2].downcase
+        when "s" then n
+        when "m" then n * 60
+        when "h" then n * 3600
+        when "d" then n * 86400
+        end
+      end
+
       def name_for(mnemonic)
-        MNEMONICS[mnemonic.to_s.downcase]
+        entry = info(mnemonic)
+        entry ? entry[:name] : nil
       end
 
       def equipped?(name_or_mnemonic)
         return false unless @state && @state[:unlocked]
         key = name_or_mnemonic.to_s.downcase
-        resolved = MNEMONICS[key] || name_for(key) || key
+        resolved = (MNEMONICS[key] || name_for(key) || key).to_s.downcase
         return false if @unusable.include?(resolved) || @unusable.include?(key)
         equipped_properties.any? { |p| p.downcase == resolved }
       end
