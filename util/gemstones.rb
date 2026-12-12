@@ -1,3 +1,4 @@
+require "set" # rubocop:disable Lint/RedundantRequireStatement
 module Shiva
   module Gemstones
     MNEMONICS = {} unless defined?(MNEMONICS)
