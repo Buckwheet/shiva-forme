@@ -1,5 +1,4 @@
 require 'ostruct'
-require 'oga'
 
 module Shiva
   module Move
