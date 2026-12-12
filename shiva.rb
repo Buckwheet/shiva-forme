@@ -63,6 +63,26 @@ module Shiva
     }
   end
 
+  def self.step_candidates(env)
+    foe = env.foe
+    actions = env.actions.reject { |a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
+    candidates = []
+    actions.each do |a|
+      begin
+        next unless Shiva::Actions.eval_with_foe(a, :available?, foe)
+        candidates << {
+          action: a.to_sym,
+          priority: (Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil)
+        }
+      rescue StandardError
+        next
+      end
+    end
+    candidates.sort_by { |c| c[:priority].nil? ? Float::INFINITY : c[:priority] }
+  rescue StandardError
+    []
+  end
+
   def self.step
     Shiva.load_for_step
     start = Time.now
@@ -75,16 +95,13 @@ module Shiva
     return if foes.empty?
     env.reset! if env.actions.nil? || env.actions.empty?
     env.step_mode = true
+    candidates = Shiva.step_candidates(env)
     decision = Main.new(env).make_decision
     begin
-      available = env.available_actions.reject { |a| a.class.respond_to?(:step_unsafe?) && a.class.step_unsafe? }
       chosen = decision.to_sym rescue nil
       foe = env.foe rescue nil
-      chosen_action = available.find { |a| a.to_sym == chosen } rescue nil
-      priority_of = ->(a) { Shiva::Actions.eval_with_foe(a, :priority, foe) rescue nil }
-      skipped = available.reject { |a| a.to_sym == chosen }.first(3).map { |a|
-        { action: a.to_sym, priority: priority_of.(a) }
-      }
+      chosen_entry = candidates.find { |c| c[:action] == chosen }
+      skipped = candidates.reject { |c| c[:action] == chosen }.first(5)
       Shiva::StepLog.write({
         char: Char.name,
         room: (Room.current.id rescue nil),
@@ -92,8 +109,9 @@ module Shiva
         target: foe.nil? ? nil : { id: foe.id, noun: foe.noun, status: foe.status },
         stamina: (Char.stamina rescue nil),
         mana: (Char.mana rescue nil),
-        priority: (chosen_action ? priority_of.(chosen_action) : nil),
+        priority: (chosen_entry ? chosen_entry[:priority] : nil),
         skipped: skipped,
+        candidates_n: candidates.length,
         step_ms: ((Time.now - start) * 1000).to_i
       })
     rescue StandardError
