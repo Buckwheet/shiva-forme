@@ -1,4 +1,5 @@
 require_relative "./config"
+require_relative "./util/disk_shim"
 # require_relative "./util/file_logger"
 Shiva::Config.init!
 
