@@ -83,6 +83,13 @@ module Shiva
     []
   end
 
+  def self.marked_dead?(id)
+    return false unless $buckhunter_dead_ids.is_a?(Hash)
+    t = $buckhunter_dead_ids[id.to_s]
+    return false unless t
+    (Time.now - t) < 600
+  end
+
   def self.step
     Shiva.load_for_step
     start = Time.now
@@ -90,7 +97,7 @@ module Shiva
     env = Shiva::Environment.find(:buckhunter)
     return if env.nil?
     foes = GameObj.targets.select { |f|
-      !(f.respond_to?(:dead?) && f.dead?) && !(f.respond_to?(:gone?) && f.gone?)
+      !(f.respond_to?(:dead?) && f.dead?) && !(f.respond_to?(:gone?) && f.gone?) && !Shiva.marked_dead?(f.id)
     }
     return if foes.empty?
     env.reset! if env.actions.nil? || env.actions.empty?

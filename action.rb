@@ -12,6 +12,10 @@ module Shiva
       begin
         exit if dead?
         return if action == :noop
+        foe = (action.respond_to?(:env) && action.env ? action.env.foe : nil) rescue nil
+        if foe && Shiva.marked_dead?(foe.id)
+          return :noop
+        end
         if action.method(:apply).arity > 0
           action.apply(*args)
         else
