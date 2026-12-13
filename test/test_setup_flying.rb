@@ -11,6 +11,10 @@ class TestSetupFlying < Minitest::Test
     Creature.instance_variable_set(:@flying_ids, {})
   end
 
+  def teardown
+    Creature.instance_variable_set(:@flying_ids, {})
+  end
+
   def build_tackle(status: [])
     foe = FakeFoe.new(id: 1, noun: "human", status: status, tall: true)
     env = FakeEnv.new(name: :main, foes: [foe], seen: [])

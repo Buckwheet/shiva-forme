@@ -1,6 +1,6 @@
 require_relative "support/loader"
 require_relative "../util/creature_traits"
-load File.join(ROOT, "util/warrior.rb")
+load File.join(ROOT, "util/warrior.rb") unless defined?(Shiva::Warrior)
 
 module Shiva
   module Config

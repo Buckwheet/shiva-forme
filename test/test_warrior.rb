@@ -15,7 +15,7 @@ require_relative "support/loader"
   actions/warrior/overpower.rb
   actions/warrior/reverse-strike.rb
   actions/combat/berserk.rb
-].each {|f| load File.join(ROOT, f) }
+].each { |f| load File.join(ROOT, f) unless f == "util/warrior.rb" && defined?(Shiva::Warrior) }
 
 module Shiva
   module Config
