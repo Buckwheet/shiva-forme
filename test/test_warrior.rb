@@ -15,6 +15,7 @@ require_relative "support/loader"
   actions/warrior/overpower.rb
   actions/warrior/reverse-strike.rb
   actions/combat/berserk.rb
+  actions/combat/kill.rb
 ].each { |f| load File.join(ROOT, f) unless f == "util/warrior.rb" && defined?(Shiva::Warrior) }
 
 module Shiva
@@ -335,6 +336,25 @@ class TestWarrior < Minitest::Test
 
     free_foe = foe("Behemothic Gorefrost Golem", id: 8)
     assert_equal 4, Shiva::Feint.new(env).priority(free_foe)
+  end
+
+  def test_kill_unavailable_for_walled_foe_with_free_foe
+    walled_foe = foe("Grim Gigas Skald", id: 7)
+    free_foe = foe("Behemothic Gorefrost Golem", id: 8)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    env = FakeEnv.new(name: :main, foes: [walled_foe, free_foe])
+    Tactic.set(:edged?, true)
+    lich = Module.new
+    claim = Module.new
+    claim.define_singleton_method(:mine?) { true }
+    lich.const_set(:Claim, claim)
+    Object.const_set(:Lich, lich)
+    kill = Shiva::Kill.new(env)
+    refute kill.available?(walled_foe)
+    assert kill.available?(free_foe)
+  ensure
+    Object.send(:remove_const, :Lich) if defined?(::Lich)
   end
 
   def test_pack_inert_when_disabled
