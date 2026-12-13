@@ -86,11 +86,16 @@ class TestStepCandidates < Minitest::Test
   include TestStubHelpers
 
   def setup
+    @orig_known = Shiva::Actions::Known.dup
     reset_lich_stubs
     $shiva_step_loaded = true
     $bigshot_should_rest = false
     GameObj.targets = [FakeFoe.new(id: 1, noun: "human", status: [], tall: true)]
     Group.empty = true
+  end
+
+  def teardown
+    Shiva::Actions::Known.replace(@orig_known)
   end
 
   def env_for(*classes)
