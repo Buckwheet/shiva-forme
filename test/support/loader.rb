@@ -11,6 +11,11 @@ ROOT = File.expand_path("../..", __dir__)
   actions/combat/flurry.rb
   actions/combat/feint.rb
   actions/combat/tackle.rb
+  actions/combat/staggering-blow.rb
+  actions/combat/haymaker.rb
+  actions/combat/dirtkick.rb
+  actions/combat/groin-kick.rb
+  actions/combat/sucker-punch.rb
   actions/combat/berserk.rb
   actions/combat/shield-throw.rb
   actions/combat/punch.rb
