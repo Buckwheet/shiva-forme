@@ -1,3 +1,4 @@
+require_relative "hook"
 class Creature
   module Nouns
     Tall = /golem|mastodon|troll|hinterboar|titan|gigas|massive\s|mammoth|yeti|grahnk|giant\b|cyclops|monstrosity|construct|automaton/
