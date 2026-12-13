@@ -16,7 +16,12 @@ module Shiva
       Lich::Claim.mine?
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def get_best_area(foe)
+      return "clear" if self.flying?(foe)
       # fall back to unaimed after 2 consecutive misses on same target
       if (@aim_misses[foe.id] || 0) >= 2
         @area = "clear"

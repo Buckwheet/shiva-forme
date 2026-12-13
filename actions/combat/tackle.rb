@@ -11,11 +11,16 @@ module Shiva
     def available?(foe)
       not foe.nil? and
       foe.status.empty? and
+      not self.flying?(foe) and
       foe.tall? and
       not self.env.seen.include?(foe.id) and
       CMan.feint > 3 and
       (not defined?(Shiva::Warrior) or not Shiva::Warrior.enabled? or Shiva::Warrior.prefer?(foe, self.env.foes)) and
       checkstamina > 20
+    end
+
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
     end
 
     def tackle(foe)
@@ -25,7 +30,7 @@ module Shiva
     end
 
     def apply(foe)
-      self.feint foe
+      self.tackle foe
       self.env.seen << foe.id
     end
   end

@@ -35,12 +35,16 @@ module Shiva
       self.retract_chainspear(n + 1) if result.nil? and n < 3
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def hurl(foe)
       self.retract_chainspear
       Stance.offensive
       return if foe.dead? or foe.gone?
       foe.hurl()
-      Char.aim foe.kill_shot self.aiming(foe) unless foe.dead? or foe.gone?
+      Char.aim foe.kill_shot self.aiming(foe) unless foe.dead? or foe.gone? or self.flying?(foe)
       self.retract_chainspear
       Timer.await()
     end

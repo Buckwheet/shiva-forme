@@ -10,11 +10,15 @@ module Shiva
       Tactic.ranged?
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def shoot(foe)
       Timer.await()
       Stance.offensive
       foe.fire()
-      Char.aim foe.kill_shot Aiming.lookup(foe) unless foe.dead? or foe.gone?
+      Char.aim foe.kill_shot Aiming.lookup(foe) unless foe.dead? or foe.gone? or self.flying?(foe)
     end
 
     def apply(foe)

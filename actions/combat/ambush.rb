@@ -79,7 +79,15 @@ module Shiva
       return self.kill(foe, silent: false) if result =~ /You cannot aim|does not have/
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def get_best_area(foe)
+      if self.flying?(foe)
+        @area = :clear
+        return @area
+      end
       @area = foe.kill_shot Aiming.lookup(foe)
       Log.out("{foe=%s, aim=%s}" % [foe.name, @area])
       @area=:clear if @area.eql?(:neck) and foe.noun.eql?("cerebralite")
