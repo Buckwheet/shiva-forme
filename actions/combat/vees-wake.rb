@@ -22,11 +22,15 @@ module Shiva
       Char.mana > 30
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def hurl(foe)
       Timer.await()
       Stance.offensive
       foe.hurl()
-      Char.aim foe.kill_shot self.aiming(foe) unless foe.dead? or foe.gone?
+      Char.aim foe.kill_shot self.aiming(foe) unless foe.dead? or foe.gone? or self.flying?(foe)
     end
 
     def apply(foe)

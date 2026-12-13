@@ -44,7 +44,12 @@ module Shiva
       Timer.await
     end
 
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def aimed_hurl(foe)
+      return self.unaimed_hurl(foe) if self.flying?(foe)
       self.get_best_area(foe) unless Aiming.lookup(foe).include?(@area)
       self._hurl(foe, aiming: @area)
     end

@@ -10,13 +10,29 @@ module Shiva
     end
 
     def available?(foe)
+      return false unless attack_allowed?(foe)
+
       not foe.nil? and
       self.env.foes.size > 0 and
-      (Tactic.edged? or Tactic.polearms?) and 
+      (Tactic.edged? or Tactic.polearms?) and
       Lich::Claim.mine?
     end
 
+    def attack_allowed?(foe)
+      return true unless defined?(Shiva::Warrior) && Shiva::Warrior.enabled?
+      return true unless Shiva::Warrior.walled?(foe)
+
+      !self.env.foes.any? { |f|
+        f && f.id != foe.id && f.status.to_s !~ /dead|gone/i && !Shiva::Warrior.walled?(f)
+      }
+    end
+
+    def flying?(foe)
+      foe.status.include?(:flying) or foe.status.include?("flying") or (defined?(Creature) and Creature.flying_id?(foe.id))
+    end
+
     def get_best_area(foe)
+      return "clear" if self.flying?(foe)
       # fall back to unaimed after 2 consecutive misses on same target
       if (@aim_misses[foe.id] || 0) >= 2
         @area = "clear"

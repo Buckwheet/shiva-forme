@@ -1,3 +1,5 @@
+require_relative "creature_traits"
+
 module Shiva
   module Warrior
     CONFIG_DEFAULTS = {
@@ -21,6 +23,7 @@ module Shiva
       idle_stance: 'guarded',
       high_danger_idle_stance: 'defensive',
       pulse_seconds: 60,
+      wall_margin: 100,
       dry_run: false,
       reaction_prompt: /^You could use this opportunity to (Riposte|Overpower|Reverse Strike)!$/
     }.freeze
@@ -81,6 +84,8 @@ module Shiva
     @reaction_ready_at = nil
     @offered_reaction = nil
     @overexerted_until = Time.at(0)
+    @last_rolls = {}
+    @pending_attack_id = nil
 
     class << self
       attr_accessor :reaction_ready
@@ -151,8 +156,54 @@ module Shiva
 
     def self.best_foe(foes)
       live = live_foes(foes)
-      upright = live.select { |f| upright?(f) }
-      (upright.empty? ? live : upright).max_by { |f| score_foe(f) }
+      non_walled = live.reject { |f| walled?(f) }
+      pool = non_walled.empty? ? live : non_walled
+      upright = pool.select { |f| upright?(f) }
+      (upright.empty? ? pool : upright).max_by { |f| score_foe(f) }
+    end
+
+    def self.last_roll(id)
+      roll = @last_rolls[id.to_s]
+      return nil if roll.nil?
+      if Time.now - roll[:at] > 30
+        @last_rolls.delete(id.to_s)
+        return nil
+      end
+      roll
+    end
+
+    def self.walled?(foe)
+      return false if foe.nil?
+      return false if foe.status.to_s =~ /dead|gone/i
+      roll = last_roll(foe.id)
+      return false if roll.nil?
+
+      (roll[:as] + roll[:avd] + 100 - roll[:ds]) <= config[:wall_margin]
+    end
+
+    def self.clear_last_rolls!
+      @last_rolls = {}
+      @pending_attack_id = nil
+    end
+
+    def self.track_attack_roll(line)
+      if line =~ /at you/i
+        @pending_attack_id = nil
+        return
+      end
+      if line =~ /^You\b.*?\bat\b.*?<a exist="(\d+)"/i
+        @pending_attack_id = $1
+        return
+      end
+      if @pending_attack_id && line =~ /AS: ([+-]\d+) vs DS: ([+-]\d+) with AvD: ([+-]\d+)/i
+        @last_rolls[@pending_attack_id] = {
+          as: Regexp.last_match(1).to_i,
+          ds: Regexp.last_match(2).to_i,
+          avd: Regexp.last_match(3).to_i,
+          at: Time.now
+        }
+        @pending_attack_id = nil
+      end
     end
 
     def self.prefer?(foe, foes)
@@ -179,7 +230,11 @@ module Shiva
     def self.disarmable?(foe)
       return false unless config[:enable_disarm]
 
-      DISARMABLE_PATTERNS.any? { |pat| foe.name =~ pat }
+      DISARMABLE_PATTERNS.any? { |pat| foe.name =~ pat } || Shiva::CreatureTraits.weapon?(foe.name)
+    end
+
+    def self.sunderable?(foe)
+      Shiva::CreatureTraits.shield?(foe.name)
     end
 
     def self.ethereal?(foe)
@@ -232,6 +287,7 @@ module Shiva
     end
 
     def self.handle_line(line)
+      track_attack_roll(line)
       pattern = reaction_pattern
       return line unless enabled? && pattern
 
@@ -326,3 +382,7 @@ module Shiva
 end
 
 Shiva::Warrior.install_reaction_hook!
+
+if defined?(DownstreamHook)
+  Shiva::Hook.register("warrior_rolls") { |line| Shiva::Warrior.track_attack_roll(line) }
+end
