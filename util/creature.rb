@@ -43,7 +43,7 @@ class Creature
   end
 end
 
-if defined?(Shiva::Hook)
+if defined?(DownstreamHook)
   Shiva::Hook.register("flying-aim") do |line|
     if line =~ /You cannot aim that high!/
       begin
