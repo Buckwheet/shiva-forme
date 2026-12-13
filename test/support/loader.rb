@@ -2,7 +2,7 @@ require "minitest/autorun"
 require_relative "lich_stubs"
 require_relative "fake_foe"
 
-ROOT = File.expand_path("../..", __dir__)
+ROOT = File.expand_path("../..", __dir__) unless defined?(ROOT)
 %w[
   priority.rb
   action.rb
