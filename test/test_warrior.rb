@@ -315,7 +315,48 @@ class TestWarrior < Minitest::Test
     foe = foe("Grim Gigas Skald", id: 7)
     Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
     Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
-    Shiva::Warrior.instance_variable_get(:@last_rolls)[7][:at] = Time.now - 31
+    Shiva::Warrior.instance_variable_get(:@last_rolls)["7"][:at] = Time.now - 31
+    refute Shiva::Warrior.walled?(foe)
+  end
+
+  def capture_warrior_rolls_hook
+    captured = nil
+    load File.join(ROOT, "util/hook.rb") unless defined?(Shiva::Hook)
+    orig = Shiva::Hook.method(:register)
+    had_downstream = defined?(DownstreamHook)
+    unless had_downstream
+      Object.const_set(:DownstreamHook, Module.new)
+      DownstreamHook.define_singleton_method(:list) { [] }
+      DownstreamHook.define_singleton_method(:add) { |*| }
+      DownstreamHook.define_singleton_method(:remove) { |*| }
+    end
+    Shiva::Hook.define_singleton_method(:register) { |name, &blk| captured = [name, blk] }
+    begin
+      load File.join(ROOT, "util/warrior.rb")
+    ensure
+      Shiva::Hook.define_singleton_method(:register, orig)
+      Object.send(:remove_const, :DownstreamHook) unless had_downstream
+    end
+    captured
+  end
+
+  def test_roll_hook_tracks_real_xml_line
+    captured = capture_warrior_rolls_hook
+    assert_equal "warrior_rolls", captured[0]
+    hook = captured[1]
+    hook.call('You swing a zorchar katar at <pushBold/>an <a exist="225007094" noun="valravn">valravn</a>.')
+    hook.call("  AS: +631 vs DS: +760 with AvD: +30 + d100 roll: +50 = -49")
+    foe = foe("Eyeless Black Valravn", id: "225007094")
+    assert Shiva::Warrior.walled?(foe)
+  end
+
+  def test_roll_hook_at_you_clears_pending_id
+    captured = capture_warrior_rolls_hook
+    hook = captured[1]
+    hook.call('You swing a zorchar katar at <pushBold/>an <a exist="225007094" noun="valravn">valravn</a>.')
+    hook.call('The valravn swings at you with its <a exist="225007094" noun="valravn">katar</a>.')
+    hook.call("  AS: +631 vs DS: +760 with AvD: +30 + d100 roll: +50 = -49")
+    foe = foe("Eyeless Black Valravn", id: "225007094")
     refute Shiva::Warrior.walled?(foe)
   end
 

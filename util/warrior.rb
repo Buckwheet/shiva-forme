@@ -163,10 +163,10 @@ module Shiva
     end
 
     def self.last_roll(id)
-      roll = @last_rolls[id]
+      roll = @last_rolls[id.to_s]
       return nil if roll.nil?
       if Time.now - roll[:at] > 30
-        @last_rolls.delete(id)
+        @last_rolls.delete(id.to_s)
         return nil
       end
       roll
@@ -191,11 +191,11 @@ module Shiva
         @pending_attack_id = nil
         return
       end
-      if line =~ /^You\b.* at <a exist="(\d+)"/i
-        @pending_attack_id = $1.to_i
+      if line =~ /^You\b.*?\bat\b.*?<a exist="(\d+)"/i
+        @pending_attack_id = $1
         return
       end
-      if @pending_attack_id && line =~ /AS: \+(\d+) vs DS: \+(\d+) with AvD: \+(\d+)/i
+      if @pending_attack_id && line =~ /AS: ([+-]\d+) vs DS: ([+-]\d+) with AvD: ([+-]\d+)/i
         @last_rolls[@pending_attack_id] = {
           as: Regexp.last_match(1).to_i,
           ds: Regexp.last_match(2).to_i,
@@ -382,3 +382,7 @@ module Shiva
 end
 
 Shiva::Warrior.install_reaction_hook!
+
+if defined?(DownstreamHook)
+  Shiva::Hook.register("warrior_rolls") { |line| Shiva::Warrior.track_attack_roll(line) }
+end
