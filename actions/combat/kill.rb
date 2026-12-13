@@ -10,10 +10,21 @@ module Shiva
     end
 
     def available?(foe)
+      return false unless attack_allowed?(foe)
+
       not foe.nil? and
       self.env.foes.size > 0 and
-      (Tactic.edged? or Tactic.polearms?) and 
+      (Tactic.edged? or Tactic.polearms?) and
       Lich::Claim.mine?
+    end
+
+    def attack_allowed?(foe)
+      return true unless defined?(Shiva::Warrior) && Shiva::Warrior.enabled?
+      return true unless Shiva::Warrior.walled?(foe)
+
+      !self.env.foes.any? { |f|
+        f && f.id != foe.id && f.status.to_s !~ /dead|gone/i && !Shiva::Warrior.walled?(f)
+      }
     end
 
     def flying?(foe)

@@ -1,7 +1,7 @@
 module Shiva
   class WarriorGrowl < Action
-    def priority
-      30
+    def priority(foe)
+      defined?(Shiva::Warrior) && Shiva::Warrior.walled?(foe) ? 1 : 30
     end
 
     def available?(foe)

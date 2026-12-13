@@ -35,12 +35,14 @@ class TestWarrior < Minitest::Test
   def setup
     reset_lich_stubs
     Shiva::Warrior.clear_reaction_ready!
+    Shiva::Warrior.clear_last_rolls!
     Shiva::Warrior.instance_variable_set(:@overexerted_until, Time.at(0))
     Shiva::Config.warrior_override = { enabled: true }
   end
 
   def teardown
     Shiva::Warrior.clear_reaction_ready!
+    Shiva::Warrior.clear_last_rolls!
     Shiva::Config.warrior_override = nil
   end
 
@@ -278,6 +280,61 @@ class TestWarrior < Minitest::Test
     enable_pack(reaction_prompt: /reaction ready/i)
     Shiva::Warrior.mark_reaction_ready!
     assert Shiva::WarriorRiposte.new(env).available?(foe)
+  end
+
+  def test_track_attack_roll_own_attack_line
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    roll = Shiva::Warrior.last_roll(7)
+    assert_equal 630, roll[:as]
+    assert_equal 760, roll[:ds]
+    assert_equal 30, roll[:avd]
+  end
+
+  def test_track_attack_roll_ignores_incoming_at_you
+    Shiva::Warrior.handle_line('The skald attacks you at <a exist="7" noun="human">you</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    assert_nil Shiva::Warrior.last_roll(7)
+  end
+
+  def test_walled_boundary
+    Shiva::Config.warrior_override = { enabled: true, wall_margin: 0 }
+    walled_foe = foe("Grim Gigas Skald", id: 7)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    assert Shiva::Warrior.walled?(walled_foe)
+
+    not_walled_foe = foe("Behemothic Gorefrost Golem", id: 8)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="8" noun="human">golem</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +700 with AvD: +30 + d100 roll: +52 = +158")
+    refute Shiva::Warrior.walled?(not_walled_foe)
+  end
+
+  def test_walled_expires_after_30_seconds
+    foe = foe("Grim Gigas Skald", id: 7)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    Shiva::Warrior.instance_variable_get(:@last_rolls)[7][:at] = Time.now - 31
+    refute Shiva::Warrior.walled?(foe)
+  end
+
+  def test_best_foe_prefers_non_walled
+    walled_foe = foe("Behemothic Gorefrost Golem", id: 7)
+    free_foe = foe("Grim Gigas Skald", id: 8)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">golem</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    assert_equal free_foe, Shiva::Warrior.best_foe([walled_foe, free_foe])
+  end
+
+  def test_feint_priority_one_when_walled
+    walled_foe = foe("Grim Gigas Skald", id: 7)
+    Shiva::Warrior.handle_line('You swing your sword at <a exist="7" noun="human">skald</a>.')
+    Shiva::Warrior.handle_line("  AS: +630 vs DS: +760 with AvD: +30 + d100 roll: +52 = +148")
+    env = FakeEnv.new(name: :main, foes: [walled_foe])
+    assert_equal 1, Shiva::Feint.new(env).priority(walled_foe)
+
+    free_foe = foe("Behemothic Gorefrost Golem", id: 8)
+    assert_equal 4, Shiva::Feint.new(env).priority(free_foe)
   end
 
   def test_pack_inert_when_disabled

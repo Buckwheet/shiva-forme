@@ -4,8 +4,8 @@ module Shiva
       :disabler
     end
 
-    def priority
-      4
+    def priority(foe)
+      defined?(Shiva::Warrior) && Shiva::Warrior.walled?(foe) ? 1 : 4
     end
 
     def available?(foe)
