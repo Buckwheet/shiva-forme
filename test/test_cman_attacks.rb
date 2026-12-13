@@ -93,9 +93,51 @@ class TestCManAttacks < Minitest::Test
     assert action.available?(foe)
   end
 
+  def test_leap_attack_apply_uses_cman_and_awaits
+    $timer_await = []
+    orig = Timer.method(:await)
+    Timer.define_singleton_method(:await) { |*_| $timer_await << true }
+    begin
+      action, foe, _ = build(Shiva::LeapAttack, status: ["flying"])
+      action.apply(foe)
+      assert_equal [["leap_attack", "7"]], $cman_uses
+      assert_equal 1, $timer_await.size
+    ensure
+      Timer.define_singleton_method(:await, orig)
+    end
+  end
+
+  def test_leap_attack_unavailable_when_lich_says_no
+    action, foe, _ = build(Shiva::LeapAttack, status: ["flying"])
+    $cman_available = false
+    refute action.available?(foe)
+  end
+
   def test_coup_de_grace_requires_coup_ready
     action, foe, _ = build(Shiva::CoupDeGrace)
     assert action.available?(foe)
+    $coup_ready = false
+    refute action.available?(foe)
+  end
+
+  def test_coup_de_grace_apply_uses_cman_and_awaits
+    $timer_await = []
+    orig = Timer.method(:await)
+    Timer.define_singleton_method(:await) { |*_| $timer_await << true }
+    begin
+      action, foe, _ = build(Shiva::CoupDeGrace)
+      action.apply(foe)
+      assert_equal [["coup_de_grace", "7"]], $cman_uses
+      assert_equal 1, $timer_await.size
+    ensure
+      Timer.define_singleton_method(:await, orig)
+    end
+  end
+
+  def test_coup_de_grace_availability_respects_defined_guard
+    src = File.read(File.join(__dir__, "..", "actions", "combat", "coup-de-grace.rb"))
+    assert_match(/defined\?\(CMan\)/, src)
+    action, foe, _ = build(Shiva::CoupDeGrace)
     $coup_ready = false
     refute action.available?(foe)
   end
