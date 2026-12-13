@@ -1,3 +1,4 @@
+require_relative "hook"
 require_relative "creature_traits"
 
 module Shiva

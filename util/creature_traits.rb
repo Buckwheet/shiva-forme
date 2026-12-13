@@ -1,3 +1,4 @@
+require_relative "hook"
 module Shiva
   module CreatureTraits
     @shield = {}
