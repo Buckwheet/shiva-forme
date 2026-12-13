@@ -1,3 +1,5 @@
+require_relative "creature_traits"
+
 module Shiva
   module Warrior
     CONFIG_DEFAULTS = {
@@ -179,7 +181,11 @@ module Shiva
     def self.disarmable?(foe)
       return false unless config[:enable_disarm]
 
-      DISARMABLE_PATTERNS.any? { |pat| foe.name =~ pat }
+      DISARMABLE_PATTERNS.any? { |pat| foe.name =~ pat } || Shiva::CreatureTraits.weapon?(foe.name)
+    end
+
+    def self.sunderable?(foe)
+      Shiva::CreatureTraits.shield?(foe.name)
     end
 
     def self.ethereal?(foe)
