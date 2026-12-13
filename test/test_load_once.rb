@@ -38,11 +38,14 @@ class LoadOnceTest < Minitest::Test
   def setup
     $shiva_step_loaded = nil
     $shiva_load_ms = nil
+    @orig_find = Shiva::Environment.method(:find)
+    Shiva::Environment.define_singleton_method(:find) { |_name| nil }
   end
 
   def teardown
     $shiva_step_loaded = nil
     $shiva_load_ms = nil
+    Shiva::Environment.define_singleton_method(:find, @orig_find) if @orig_find
   end
 
   def test_files_excludes_test_tools_docs

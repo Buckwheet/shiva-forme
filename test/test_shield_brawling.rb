@@ -1,12 +1,5 @@
 require_relative "support/loader"
-
-module Shiva
-  module Warrior
-    def self.danger(_foes)
-      $danger_level
-    end
-  end
-end
+load File.join(ROOT, "util/warrior.rb") unless defined?(Shiva::Warrior)
 
 class TestShieldBrawling < Minitest::Test
   include TestStubHelpers
@@ -29,6 +22,9 @@ class TestShieldBrawling < Minitest::Test
 
     @orig_marked_dead = Shiva.respond_to?(:marked_dead?) ? Shiva.method(:marked_dead?) : nil
     Shiva.define_singleton_method(:marked_dead?) { |id| $marked_dead.include?(id.to_s) }
+
+    @orig_danger = Shiva::Warrior.respond_to?(:danger) ? Shiva::Warrior.method(:danger) : nil
+    Shiva::Warrior.define_singleton_method(:danger) { |_foes| $danger_level }
   end
 
   def teardown
@@ -36,6 +32,11 @@ class TestShieldBrawling < Minitest::Test
       Shiva.define_singleton_method(:marked_dead?, @orig_marked_dead)
     else
       Shiva.singleton_class.send(:remove_method, :marked_dead?)
+    end
+    if @orig_danger
+      Shiva::Warrior.define_singleton_method(:danger, @orig_danger)
+    else
+      Shiva::Warrior.singleton_class.send(:remove_method, :danger)
     end
   end
 

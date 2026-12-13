@@ -82,6 +82,7 @@ class TestIntent < Minitest::Test
   include TestStubHelpers
 
   def setup
+    @orig_known = Shiva::Actions::Known.dup
     reset_lich_stubs
     $buckhunter_intent = nil
     GameObj.targets = [
@@ -102,6 +103,7 @@ class TestIntent < Minitest::Test
   end
 
   def teardown
+    Shiva::Actions::Known.replace(@orig_known) if @orig_known
     return unless @orig_room_current
 
     Room.singleton_class.send(:define_method, :current, @orig_room_current)

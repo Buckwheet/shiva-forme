@@ -77,6 +77,7 @@ class TestMarkedDead < Minitest::Test
   include TestStubHelpers
 
   def setup
+    @orig_known = Shiva::Actions::Known.dup
     reset_lich_stubs
     $marked_dead_calls = []
     $shiva_step_loaded = true
@@ -88,6 +89,7 @@ class TestMarkedDead < Minitest::Test
 
   def teardown
     $buckhunter_dead_ids = nil
+    Shiva::Actions::Known.replace(@orig_known)
   end
 
   def test_marked_dead_true_false_expired
