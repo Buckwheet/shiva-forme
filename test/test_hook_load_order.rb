@@ -1,7 +1,7 @@
 require 'minitest/autorun'
 require 'open3'
 
-ROOT = File.expand_path('..', __dir__)
+ROOT = File.expand_path('..', __dir__) unless defined?(ROOT)
 
 STUB_SNIPPET = <<~RUBY
   module DownstreamHook

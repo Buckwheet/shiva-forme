@@ -1,6 +1,7 @@
 module Shiva
   module Hook
     def self.register(name, &block)
+      return unless defined?(DownstreamHook)
       name = "shiva/%s" % name
       DownstreamHook.add(name, -> line {
         begin
