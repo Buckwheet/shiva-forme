@@ -8,12 +8,12 @@ module Shiva
       not foe.nil? and
         not foe.dead? and
         not Shiva.marked_dead?(foe.id) and
-        defined?(CMan) && CMan.available?("spin_attack", target: "#{foe.id}")
+        defined?(CMan) && CMan.available?("spin_attack", target: "##{foe.id}")
     end
 
     def apply(foe)
       Stance.offensive
-      CMan.use("spin_attack", "#{foe.id}")
+      CMan.use("spin_attack", "##{foe.id}")
       Timer.await()
     end
   end

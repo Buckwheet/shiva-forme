@@ -59,10 +59,10 @@ class TestCManAttacks < Minitest::Test
     with_warrior_shim(sunderable: true) do
       action, foe, _ = build(Shiva::SunderShield)
       assert action.available?(foe)
-      assert_equal [["sunder_shield", "7"]], $cman_avail_calls
+      assert_equal [["sunder_shield", "#7"]], $cman_avail_calls
       assert_equal 20, action.priority
       action.apply(foe)
-      assert_equal [["sunder_shield", "7"]], $cman_uses
+      assert_equal [["sunder_shield", "#7"]], $cman_uses
     end
   end
 
@@ -100,7 +100,7 @@ class TestCManAttacks < Minitest::Test
     begin
       action, foe, _ = build(Shiva::LeapAttack, status: ["flying"])
       action.apply(foe)
-      assert_equal [["leap_attack", "7"]], $cman_uses
+      assert_equal [["leap_attack", "#7"]], $cman_uses
       assert_equal 1, $timer_await.size
     ensure
       Timer.define_singleton_method(:await, orig)
@@ -127,7 +127,7 @@ class TestCManAttacks < Minitest::Test
     begin
       action, foe, _ = build(Shiva::CoupDeGrace)
       action.apply(foe)
-      assert_equal [["coup_de_grace", "7"]], $cman_uses
+      assert_equal [["coup_de_grace", "#7"]], $cman_uses
       assert_equal 1, $timer_await.size
     ensure
       Timer.define_singleton_method(:await, orig)
@@ -147,7 +147,7 @@ class TestCManAttacks < Minitest::Test
     assert action.available?(foe)
     assert_equal 45, action.priority
     action.apply(foe)
-    assert_equal [["true_strike", "7"]], $cman_uses
+    assert_equal [["true_strike", "#7"]], $cman_uses
   end
 
   def test_spin_attack_available_and_uses
@@ -155,7 +155,7 @@ class TestCManAttacks < Minitest::Test
     assert action.available?(foe)
     assert_equal 45, action.priority
     action.apply(foe)
-    assert_equal [["spin_attack", "7"]], $cman_uses
+    assert_equal [["spin_attack", "#7"]], $cman_uses
   end
 
   def test_surge_of_strength_no_target_and_buff_gate

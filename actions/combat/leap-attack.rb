@@ -9,12 +9,12 @@ module Shiva
         not foe.dead? and
         not Shiva.marked_dead?(foe.id) and
         flying?(foe) and
-        defined?(CMan) && CMan.available?("leap_attack", target: "#{foe.id}")
+        defined?(CMan) && CMan.available?("leap_attack", target: "##{foe.id}")
     end
 
     def apply(foe)
       Stance.offensive
-      CMan.use("leap_attack", "#{foe.id}")
+      CMan.use("leap_attack", "##{foe.id}")
       Timer.await()
     end
 
